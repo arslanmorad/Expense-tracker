@@ -17,13 +17,13 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
             return ServiceResult<CreateTransferResponse>.Fail("User not found");
         }
 
-        var fromAccount = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == request.FromAccountId && a.IsDeleted == false);
+        var fromAccount = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == request.FromAccountId && !a.IsDeleted);
         if (fromAccount is null)
         {
             return ServiceResult<CreateTransferResponse>.Fail("Account not found");
         }
 
-        var toAccount = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == request.ToAccountId && a.IsDeleted == false);
+        var toAccount = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == request.ToAccountId && !a.IsDeleted);
         if (toAccount is null)
         {
             return ServiceResult<CreateTransferResponse>.Fail("Account not found");
@@ -140,7 +140,7 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
         }
 
         var allTransfers = await _context.Transfers
-        .Where(t => t.UserId == user.Id && t.IsDeleted == false)
+        .Where(t => t.UserId == user.Id && !t.IsDeleted)
         .Include(f => f.FromAccount)
         .Include(t => t.ToAccount)
         .OrderByDescending(t => t.Date)
@@ -162,7 +162,7 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
             return ServiceResult<List<Transfer>>.Fail("User not found");
         }
 
-        var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == accountId && a.IsDeleted == false);
+        var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == accountId && !a.IsDeleted);
         if (account is null)
         {
             return ServiceResult<List<Transfer>>.Fail("Account not found");
@@ -174,7 +174,7 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
         }
 
         var allTransfers = await _context.Transfers
-        .Where(t => (t.FromAccountId == accountId || t.ToAccountId == accountId) && t.IsDeleted == false)
+        .Where(t => (t.FromAccountId == accountId || t.ToAccountId == accountId) && !t.IsDeleted)
         .OrderByDescending(o => o.Date)
         .Include(t => t.FromAccount)
         .Include(t => t.ToAccount)

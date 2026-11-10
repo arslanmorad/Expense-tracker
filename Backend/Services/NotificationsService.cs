@@ -38,7 +38,7 @@ public class NotificationsService(UserManager<ApplicationUser> _userManager, App
             return ServiceResult<bool>.Fail("User not found");
         }
 
-        var nofication = await _context.Notifications.FirstOrDefaultAsync(n => n.Id == noficationId && n.IsDeleted == false);
+        var nofication = await _context.Notifications.FirstOrDefaultAsync(n => n.Id == noficationId && !n.IsDeleted);
         if (nofication is null)
         {
             return ServiceResult<bool>.Fail("Nofication not found");
@@ -107,7 +107,7 @@ public class NotificationsService(UserManager<ApplicationUser> _userManager, App
             return ServiceResult<bool>.Fail("User not found");
         }
 
-        var nofication = await _context.Notifications.FirstOrDefaultAsync(n => n.Id == noficationId && n.IsDeleted == false);
+        var nofication = await _context.Notifications.FirstOrDefaultAsync(n => n.Id == noficationId && !n.IsDeleted);
         if (nofication is null)
         {
             return ServiceResult<bool>.Fail("Nofication not found");

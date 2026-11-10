@@ -67,7 +67,7 @@ public class AccountService(AppDbContext _context) : IAccountService
         }
 
         var accounts = await _context.Accounts
-     .Where(a => a.UserId == userId && a.IsDeleted == false).OrderByDescending(a => a.CreatedAt).ToListAsync();
+     .Where(a => a.UserId == userId && !a.IsDeleted).OrderByDescending(a => a.CreatedAt).ToListAsync();
 
         if (accounts is null)
         {
@@ -84,7 +84,7 @@ public class AccountService(AppDbContext _context) : IAccountService
             return ServiceResult<UpdateAccResponse>.Fail("User not found");
         }
 
-        var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == accountId && a.IsDeleted == false);
+        var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == accountId && !a.IsDeleted);
         if (account is null)
         {
             return ServiceResult<UpdateAccResponse>.Fail("Account not found");
@@ -180,7 +180,7 @@ public class AccountService(AppDbContext _context) : IAccountService
         }
 
 
-        var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == accountId && a.IsDeleted == false);
+        var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == accountId && !a.IsDeleted);
         if (account is null)
         {
             return ServiceResult<ProjectedBalanceResponse>.Fail("Account not found");
@@ -191,7 +191,7 @@ public class AccountService(AppDbContext _context) : IAccountService
         }
 
         var allRecurringRules = await _context.RecurringRules
-        .Where(r => r.AccountId == accountId && r.IsDeleted == false).ToListAsync();
+        .Where(r => r.AccountId == accountId && !r.IsDeleted).ToListAsync();
 
         if (allRecurringRules is null)
         {

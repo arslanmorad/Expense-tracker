@@ -16,7 +16,7 @@ public class ReportsService(UserManager<ApplicationUser> _userManager, AppDbCont
         }
 
         var categories = await _context.Categories.
-        Where(c => c.UserId == user.Id && c.IsDeleted == false).ToListAsync();
+        Where(c => c.UserId == user.Id && !c.IsDeleted).ToListAsync();
 
         if (categories is null)
         {
@@ -29,7 +29,7 @@ public class ReportsService(UserManager<ApplicationUser> _userManager, AppDbCont
         {
             var transactions = await _context.Transactions
             .Where(t => t.CategoryId == category.Id
-             && t.IsDeleted == false
+             && !t.IsDeleted
              && t.Date.Month == DateTime.UtcNow.Month 
              && t.Date.Year == DateTime.UtcNow.Year).ToListAsync();
             
@@ -59,7 +59,7 @@ public class ReportsService(UserManager<ApplicationUser> _userManager, AppDbCont
         }
 
         var accounts = await _context.Accounts
-        .Where(a => a.UserId == user.Id && a.IsDeleted == false).ToListAsync();
+        .Where(a => a.UserId == user.Id && !a.IsDeleted).ToListAsync();
 
         if (accounts is null)
         {
@@ -114,7 +114,7 @@ public class ReportsService(UserManager<ApplicationUser> _userManager, AppDbCont
 
         var transactions = await _context.Transactions
         .Where(t => t.UserId == user.Id
-         && t.IsDeleted == false
+         && !t.IsDeleted
          && t.Date.Month == currentMonth
          && t.Date.Year == currentYear)
         .ToListAsync();

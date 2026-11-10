@@ -15,7 +15,7 @@ public class RecurringRuleService(IServiceScopeFactory _scopeFactory) : Backgrou
                 var today = DateTime.UtcNow.Date;
 
                 var recurringRules = await context.RecurringRules
-                .Where(r => r.NextRunDate.Date == today && r.IsActive == true && r.IsDeleted == false).ToListAsync();
+                .Where(r => r.NextRunDate.Date == today && r.IsActive == true && !r.IsDeleted).ToListAsync();
 
                 foreach (var rule in recurringRules)
                 {

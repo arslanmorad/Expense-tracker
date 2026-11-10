@@ -62,8 +62,8 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
         }
 
         var categories = await _context.Categories
-        .Where(c => c.UserId == user.Id && c.IsDeleted == false)
-        .Include(b => b.Budgets!.Where(b => b.IsDeleted == false))
+        .Where(c => c.UserId == user.Id && !c.IsDeleted)
+        .Include(b => b.Budgets!.Where(b => !b.IsDeleted))
         .ToListAsync();
 
         if (categories is null)
@@ -82,7 +82,7 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
             return ServiceResult<bool>.Fail("User not found");
         }
 
-        var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == categoryId && c.IsDeleted == false);
+        var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == categoryId && !c.IsDeleted);
         if (category is null)
         {
             return ServiceResult<bool>.Fail("Category not found");
@@ -121,7 +121,7 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
             return ServiceResult<UpdateCategoryResponse>.Fail("User not found");
         }
 
-        var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == categoryId && c.IsDeleted == false);
+        var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == categoryId && !c.IsDeleted);
         if (category is null)
         {
             return ServiceResult<UpdateCategoryResponse>.Fail("Category not found");

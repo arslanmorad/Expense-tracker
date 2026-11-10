@@ -68,7 +68,7 @@ public class RecurringRulesService(UserManager<ApplicationUser> _userManager, Ap
         }
 
         var AllrecurringRules = await _context.RecurringRules
-        .Where(r => r.UserId == user.Id && r.IsDeleted == false)
+        .Where(r => r.UserId == user.Id && !r.IsDeleted)
         .Include(r => r.Account)
         .Include(r => r.Category)
         .ToListAsync();
@@ -89,13 +89,13 @@ public class RecurringRulesService(UserManager<ApplicationUser> _userManager, Ap
             return ServiceResult<UpdateRecurringRuleResponse>.Fail("User not found");
         }
 
-        var recurringRule = await _context.RecurringRules.FirstOrDefaultAsync(r => r.Id == ruleId && r.IsDeleted == false);
+        var recurringRule = await _context.RecurringRules.FirstOrDefaultAsync(r => r.Id == ruleId && !r.IsDeleted);
         if (recurringRule is null)
         {
             return ServiceResult<UpdateRecurringRuleResponse>.Fail("Recurring rule not found");
         }
 
-        var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == recurringRule.AccountId && a.IsDeleted == false);
+        var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == recurringRule.AccountId && !a.IsDeleted);
         if (account is null)
         {
             return ServiceResult<UpdateRecurringRuleResponse>.Fail("Account not found");
@@ -154,13 +154,13 @@ public class RecurringRulesService(UserManager<ApplicationUser> _userManager, Ap
             return ServiceResult<bool>.Fail("User not found");
         }
 
-        var recurringRule = await _context.RecurringRules.FirstOrDefaultAsync(r => r.Id == ruleId && r.IsDeleted == false);
+        var recurringRule = await _context.RecurringRules.FirstOrDefaultAsync(r => r.Id == ruleId && !r.IsDeleted);
         if (recurringRule is null)
         {
             return ServiceResult<bool>.Fail("Recurring rule not found");
         }
 
-        var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == recurringRule.AccountId && a.IsDeleted == false);
+        var account = await _context.Accounts.FirstOrDefaultAsync(a => a.Id == recurringRule.AccountId && !a.IsDeleted);
         if (account is null)
         {
             return ServiceResult<bool>.Fail("Account not found");

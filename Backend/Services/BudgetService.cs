@@ -64,7 +64,7 @@ public class BudgetService(AppDbContext _context, UserManager<ApplicationUser> _
         }
 
         var budgets = await _context.Budgets
-        .Where(b => b.UserId == user.Id && b.IsDeleted == false)
+        .Where(b => b.UserId == user.Id && !b.IsDeleted)
         .Include(b => b.Category)
         .ToListAsync();
         
@@ -85,7 +85,7 @@ public class BudgetService(AppDbContext _context, UserManager<ApplicationUser> _
             return ServiceResult<bool>.Fail("User not found");
         }
 
-        var budget = await _context.Budgets.FirstOrDefaultAsync(b => b.Id == budgetId && b.IsDeleted == false);
+        var budget = await _context.Budgets.FirstOrDefaultAsync(b => b.Id == budgetId && !b.IsDeleted);
         if (budget is null)
         {
             return ServiceResult<bool>.Fail("Budget not found");

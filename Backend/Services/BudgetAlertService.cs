@@ -13,14 +13,14 @@ public class BudgetAlertService(IServiceScopeFactory _scopeFactory) : Background
             {
                 var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-                var budgets = await context.Budgets.Where(b => b.IsDeleted == false).Include(b => b.Category).ToListAsync();
+                var budgets = await context.Budgets.Where(b => !b.IsDeleted).Include(b => b.Category).ToListAsync();
   
                 foreach(var budget in budgets)
                 {
                     var totalSpent = await context.Transactions.Where(t => t.CategoryId == budget.CategoryId
                     && t.Date.Year == DateTime.UtcNow.Year
                     && t.Date.Month == DateTime.UtcNow.Month
-                    && t.IsDeleted == false)
+                    && !t.IsDeleted)
                     .SumAsync(t => t.Amount);
 
                     if (Math.Abs(totalSpent) > budget.MonthlyLimit)

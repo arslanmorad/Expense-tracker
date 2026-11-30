@@ -72,6 +72,9 @@ A full-stack personal finance tracker that lets users manage multiple accounts, 
 - Every transaction change (create, edit, soft-delete) is recorded with a timestamp
 - Includes old and new values, the acting user, and the entity ID
 
+### Multi-currency net worth
+- accounts can have different currencies (USD, EUR, GBP, RUB). The user's preferred display currency is stored on their profile; the net worth  endpoint converts each account's balance to the preferred currency using a CurrencyRates table. Conversion uses MidpointRounding.ToEven (banker's rounding) to avoid accumulating rounding errors.
+
 ---
 
 ## Tech Stack

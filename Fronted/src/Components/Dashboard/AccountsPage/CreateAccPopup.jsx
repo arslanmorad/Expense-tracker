@@ -6,7 +6,7 @@ export default function CreateAccPopup({onClose }) {
   const dialogRef = useRef(null);
   const [name, setName] = useState("");
   const [type, setType] = useState("");
-  const [currency, setCurrency] = useState("");
+  const [currency, setCurrency] = useState("USD");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -50,8 +50,9 @@ export default function CreateAccPopup({onClose }) {
       });
 
       if (!response.ok) {
-        setError("Failed to create account");
-        throw new Error("Failed to create account");
+        var errorTxt = await response.text();
+        setError(errorTxt || "Something went wrong");
+        throw new Error(errorTxt || "Something went wrong");
       }
 
       const data = await response.json();
@@ -59,7 +60,7 @@ export default function CreateAccPopup({onClose }) {
 
       onClose();
     } catch (error) {
-      setError(`Error creating account: ${error.message}`);
+      setError(error.message);
     } finally {
       setLoading(false);
     }
@@ -90,12 +91,17 @@ export default function CreateAccPopup({onClose }) {
         />
 
         <label>Currency</label>
-        <input
-          autoFocus
-          type="text"
+        <select
           value={currency}
           onChange={(c) => setCurrency(c.target.value)}
-        />
+        >
+          <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="RUB">RUB (₽)</option>
+            <option value="JOD">JOD (د.أ)</option>
+            <option value="SAR">SAR (⃁)</option>
+        </select>
 
         <button className="create-form-button" type="submit">{loading ? "Creating..." : "Create"}</button>
       </form>

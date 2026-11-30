@@ -17,7 +17,7 @@ export default function Transactions() {
   const [accounts, setAccounts] = useState([]);
   const [loadingCategory, setLoadingCategory] = useState(false);
   const [loadingAccount, setLoadingAccount] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const location = useLocation();
   const [error, setError] = useState("");
 
@@ -165,83 +165,20 @@ export default function Transactions() {
 
   }
 
+  const loadPageData = async () => {
+    setLoading(true);
+    await Promise.all([fetchAllTransactions(), fetchAllCategories(), fetchAllAccounts()]);
+    setError(null);
+    setLoading(false);
 
-  function navigateHome(){
-    navigate("/MainPage");
-  }
-
-  function navigateAccounts(){
-    navigate("/Accounts");
-  }
-
-  function navigateCategories(){
-    navigate("/Categories");
-  }
-
-  function navigateBudgets(){
-    navigate("/Budgets");
-  }
-
-  function navigateTransactions(){
-    navigate("/Transactions");
-  }
-
-  function navigateTransfers(){
-    navigate("/Transfers");
-  }
-
-  function navigateAutoPayments(){
-    navigate("/AutoPayments");
-  }
-
-  function navigateImportBankStatement(){
-    navigate("/ImportBankStatement");
-  }
-  
-   function navigateReports(){
-    navigate("/Reports");
-  }
-
-  function navigateNofications(){
-    navigate("/Nofications");
-  }
-
-  function navigateProfile(){
-    navigate("/Profile");
-  }
-
-  function navigateLogout(e){
-    e.preventDefault();
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-    window.location.href = "/Login";
   }
 
   useEffect(() => {
-    fetchAllTransactions();
-    fetchAllCategories();
-    fetchAllAccounts();
+    loadPageData();
   }, [])
 
   return (
     <div>
-      <div>
-        <header className="mainPage-header">
-          <button className="header-btn" onClick={navigateHome}>Home</button>
-          <button className="header-btn" onClick={navigateAccounts}>Accounts</button>
-          <button className="header-btn" onClick={navigateCategories}>Categories</button>
-          <button className="header-btn" onClick={navigateBudgets}>Budgets</button>
-          <button className="header-btn" onClick={navigateTransactions}>Transactions</button>
-          <button className="header-btn" onClick={navigateTransfers}>Transfers</button>
-          <button className="header-btn" onClick={navigateAutoPayments}>Auto payments</button>
-          <button className="header-bank" onClick={navigateImportBankStatement}>Import bank statement</button>
-          <button className="header-btn" onClick={navigateReports}>Reports</button>
-          <button className="header-btn" onClick={navigateNofications}>Nofications</button>
-          <button className="header-btn" onClick={navigateProfile}>Profile</button>
-          <button className="header-btn" onClick={navigateLogout}>Logout</button>
-       </header>            
-      </div>
         <h1 className="transcationAccName">All transactions: </h1>
 
         <button className="viewTransaction-button" onClick={() => handleCreateTransaction()}>Create transaction</button>
@@ -249,7 +186,9 @@ export default function Transactions() {
 
       <div className="viewAcc-transactions">
     
-      {allTransactions.length === 0 ? (<p className="notMade">No transactions made yet</p>) : (
+      {loading ? (
+          <p className="notMade">Loading...</p>
+        ) : allTransactions.length === 0 ? (<p className="notMade">No transactions made yet</p>) : (
         (allTransactions.map((transaction) => (
       <div className="viewTransaction-map" key={transaction.id}>
         <h3>Amount: {transaction.amount}</h3>

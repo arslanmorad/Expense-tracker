@@ -143,8 +143,8 @@ budgets
     padding: 10px 14px;
     border-radius: 8px;
     position: relative;
+    text-align: center;
     bottom: 1px;
-    padding-left: 165px;
     font-size: 0.9rem;
     border: 1px solid #fecaca;
 }

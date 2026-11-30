@@ -1,3 +1,3 @@
 
 
-public record UpdateRecurringRuleRequest(int AccountId, decimal Amount, int CategoryId, string Frequency, DateTime NextRunDate);
+public record UpdateRecurringRuleRequest(int AccountId, decimal Amount, string Type, int CategoryId, string Frequency, DateTime NextRunDate);

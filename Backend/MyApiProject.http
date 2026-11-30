@@ -1,6 +1,29 @@
-@MyApiProject_HostAddress = http://localhost:5184
+@MyApiProject_HostAddress = http://localhost:8080
 
-GET {{MyApiProject_HostAddress}}/weatherforecast/
+### 1. Register
+POST {{MyApiProject_HostAddress}}/api/auth/signup
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Test123!",
+  "firstName": "Test",
+  "lastName": "User"
+}
+
+### 2. Login (Added # @name login)
+# @name login
+POST {{MyApiProject_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Test123!"
+}
+
+### 3. Get all accounts (Pulls token from the login response)
+@token = {{login.response.body.$.token}}
+
+GET {{MyApiProject_HostAddress}}/api/accounts/getAllAccounts
+Authorization: Bearer {{token}}
 Accept: application/json
-
-###

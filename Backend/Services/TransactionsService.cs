@@ -26,6 +26,13 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             return ServiceResult<CreateTransactionResponse>.Fail("You don't own this account");
         }
 
+        var category = await _context.Categories
+        
+        .FirstOrDefaultAsync(c => c.Id == request.CategoryId && c.UserId == user.Id && !c.IsDeleted);
+        if (category is null)
+        {
+            return ServiceResult<CreateTransactionResponse>.Fail("Category not found or does not belong to you");
+        }
 
         if (request.Type != "Income" && request.Type != "Expense")
         {
@@ -165,7 +172,6 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             return ServiceResult<UpdateTransactionResponse>.Fail("User not found");
         }
 
-
         var transaction = await _context.Transactions.FirstOrDefaultAsync(t => t.Id == transactionId && !t.IsDeleted);
         if (transaction is null)
         {
@@ -178,10 +184,16 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             return ServiceResult<UpdateTransactionResponse>.Fail("Account not found");
         }
 
-
         if (account.UserId != user.Id)
         {
             return ServiceResult<UpdateTransactionResponse>.Fail("You dont own this account");
+        }
+
+        var category = await _context.Categories
+        .FirstOrDefaultAsync(c => c.Id == request.CategoryId && c.UserId == user.Id && !c.IsDeleted);
+        if (category is null)
+        {
+            return ServiceResult<UpdateTransactionResponse>.Fail("Category not found or does not belong to you");
         }
 
         var balanceWithoutOldTransaction = account.Balance;
@@ -209,8 +221,6 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             account.Balance += transaction.Amount;
         }
 
-
-
         var oldAccountId = transaction.AccountId;
         var oldAmount = transaction.Amount;
         var oldCategoryId = transaction.CategoryId;
@@ -221,7 +231,14 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
         transaction.Type = request.Type;
         transaction.Description = request.Description;
 
-        account.Balance += transaction.Amount;
+        if (transaction.Type == "Income")
+        {
+            account.Balance += transaction.Amount;
+        }
+        else if (transaction.Type == "Expense")
+        {
+            account.Balance -= transaction.Amount;
+        }
 
         var auditLog = new AuditLog
         {

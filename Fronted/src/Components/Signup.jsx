@@ -25,6 +25,26 @@ export default function Signup() {
       return;
     }
 
+const missing = [];
+
+if (!firstName) missing.push("First name");
+if (!lastName) missing.push("Last name");
+if (!email) missing.push("Email");
+if (!password) missing.push("Password");
+if (!confirmPassword) missing.push("Confirm password");
+
+if (missing.length === 5) {
+  setError("All fields are required");
+  return;
+}
+
+if (missing.length > 0) {
+  setError(`Required: ${missing.join(", ")}`);
+  return;
+}
+
+
+
     setLoading(true);
 
     try {
@@ -35,7 +55,6 @@ export default function Signup() {
         Password: password,
         ConfirmPassword: confirmPassword,
       };
-
 
       const response = await fetch(API_ENDPOINTS.signup, {
         method: "POST",
@@ -71,13 +90,11 @@ export default function Signup() {
       const data = JSON.parse(text);
 
       setSuccess(true);
-      
+
       setTimeout(() => {
         navigate("/login");
       }, 2000);
     } catch (error) {
-      
-
       if (!error) {
         setError(`Signup failed: ${error.message}`);
       }
@@ -86,100 +103,98 @@ export default function Signup() {
     }
   };
 
-    function handleBackBtn(){
-      navigate("/Intro");
-    }
+  function handleBackBtn() {
+    navigate("/Intro");
+  }
 
   return (
     <>
-    <div className="signup-container">
-
-      <div className="signup-header">
-        <button className="back-btn" onClick={handleBackBtn}>Back</button>
-      </div>
-
-      <div className="signup-card">
-        <h1>SpendWise</h1>
-        <h2>Signup</h2>
-
-        {error && <div className="error-message">{error}</div>}
-        {success && (
-          <div className="success-message">Success! account created</div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div className="input-group">
-            <input
-              autoFocus
-              type="text"
-              placeholder="First Name"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-            />
-          </div>
-
-          <div className="input-group">
-            <input
-              autoFocus
-              type="text"
-              placeholder="Last Name"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-            />
-          </div>
-
-          <div className="input-group">
-            <input
-              autoFocus
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-
-          <div className="input-group">
-            <input
-              autoFocus
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-
-          <div className="input-group">
-            <input
-              autoFocus
-              type="password"
-              placeholder="Confirm passowrd"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="signup-btn"
-            disabled={loading || success}
-          >
-            {" "}
-            {loading ? "Creating account" : "Signup"}{" "}
+      <div className="signup-container">
+        <div className="signup-header">
+          <button className="back-btn" onClick={handleBackBtn}>
+            Back
           </button>
-        </form>
-
-        <div className="login-link">
-          Already have account? <a href="/Login">Login</a>
         </div>
 
-        <div className="login-link"></div>
-        <p className="login-mark">© 2026 SpendWise</p>
-      </div>
-    </div>
+        <div className="signup-card">
+          <h1>SpendWise</h1>
+          <h2>Signup</h2>
 
-    <div>
-     <p className="signup-footer">By using Spendee you agree with SpendWise Terms of Use, Privacy Policy</p>
-    </div>
+          {error && <div className="error-message">{error}</div>}
+          {success && (
+            <div className="success-message">Success! account created</div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div className="input-group">
+              <input
+                autoFocus
+                type="text"
+                placeholder="First Name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+              />
+            </div>
+
+            <div className="input-group">
+              <input
+                autoFocus
+                type="text"
+                placeholder="Last Name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+              />
+            </div>
+
+            <div className="input-group">
+              <input
+                autoFocus
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="input-group">
+              <input
+                autoFocus
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <div className="input-group">
+              <input
+                autoFocus
+                type="password"
+                placeholder="Confirm passowrd"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="signup-btn"
+              disabled={loading || success}
+            >
+              {" "}
+              {loading ? "Creating account" : "Signup"}{" "}
+            </button>
+          </form>
+          
+
+          <div className="login-link">
+            Already have account? <a href="/Login">Login</a>
+          </div>
+
+          <div className="login-link"></div>
+          <p className="login-mark">© 2026 SpendWise</p>
+        </div>
+      </div>
     </>
   );
 }

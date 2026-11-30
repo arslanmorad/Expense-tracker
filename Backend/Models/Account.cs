@@ -2,6 +2,7 @@ using System.Security.Principal;
 
 
 using System.Transactions;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 public class Account{
     public int Id {get; set;}
@@ -10,8 +11,8 @@ public class Account{
     public string Type {get; set;} = string.Empty;
     public decimal Balance {get; set;}
     public string Currency {get; set;} = string.Empty;
-
-    public byte[]? RowVersion {get; set;}
+    public string CurrencySymbol {get; set;} = string.Empty;
+    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
     public DateTime CreatedAt {get; set;}
     public List<Transaction>? Transactions {get; set;}
     public List<Transfer>?ToTransfer {get; set;}

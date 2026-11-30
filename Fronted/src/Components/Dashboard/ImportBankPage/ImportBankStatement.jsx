@@ -18,9 +18,13 @@ export default function ImportBankStatement(){
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
 
+    const loadPageData = async () => {
+        setError(null);
+        await Promise.all([fetchAccounts(), fetchCategories()]);
+    } 
+
     useEffect(() => {
-        fetchAccounts();
-        fetchCategories();
+        loadPageData();
     }, []);
 
     const fetchAccounts = async () => {
@@ -182,78 +186,9 @@ export default function ImportBankStatement(){
     };
 
 
-
-
-     
-  function navigateHome(){
-    navigate("/MainPage");
-  }
-
-  function navigateAccounts(){
-    navigate("/Accounts");
-  }
-
-  function navigateCategories(){
-    navigate("/Categories");
-  }
-
-  function navigateBudgets(){
-    navigate("/Budgets");
-  }
-
-  function navigateTransactions(){
-    navigate("/Transactions");
-  }
-
-  function navigateTransfers(){
-    navigate("/Transfers");
-  }
-
-  function navigateAutoPayments(){
-    navigate("/AutoPayments");
-  }
-
-  function navigateImportBankStatement(){
-    navigate("/ImportBankStatement");
-  }
-
-   function navigateReports(){
-    navigate("/Reports");
-  }
-
-  function navigateNofications(){
-    navigate("/Nofications");
-  }
-
-  function navigateProfile(){
-    navigate("/Profile");
-  }
-
-  function navigateLogout(e){
-    e.preventDefault();
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-    window.location.href = "/Login";
-  }
-
     return(
       <>
-       <div>
-        <header className="mainPage-header">
-          <button className="header-btn" onClick={navigateHome}>Home</button>
-          <button className="header-btn" onClick={navigateAccounts}>Accounts</button>
-          <button className="header-btn" onClick={navigateCategories}>Categories</button>
-          <button className="header-btn" onClick={navigateBudgets}>Budgets</button>
-          <button className="header-btn" onClick={navigateTransactions}>Transactions</button>
-          <button className="header-btn" onClick={navigateTransfers}>Transfers</button>
-          <button className="header-btn" onClick={navigateAutoPayments}>Auto payments</button>
-          <button className="header-bank" onClick={navigateImportBankStatement}>Import bank statement</button>
-          <button className="header-btn" onClick={navigateReports}>Reports</button>
-          <button className="header-btn" onClick={navigateNofications}>Nofications</button>
-          <button className="header-btn" onClick={navigateProfile}>Profile</button>
-          <button className="header-btn" onClick={navigateLogout}>Logout</button>
-       </header>            
+       <div> 
             <h1 className="importBank-title">Import bank statement</h1>
         </div>
     

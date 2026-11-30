@@ -44,6 +44,16 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
             return ServiceResult<CreateTransferResponse>.Fail("Cannot transfer to the same account");
         }
 
+        if (request.Amount <= 0)
+        {
+            return ServiceResult<CreateTransferResponse>.Fail("Amount must be greater than zero");
+        }
+
+        if (fromAccount.Currency != toAccount.Currency)
+        {
+            return ServiceResult<CreateTransferResponse>.Fail("Currencies must match");
+        }
+
         if (fromAccount.Balance < request.Amount)
         {
             return ServiceResult<CreateTransferResponse>.Fail("Not enough balance");
@@ -61,19 +71,17 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
 
         };
 
-
         var transaction1 = new Transaction
         {
             UserId = user.Id,
             AccountId = request.FromAccountId,
-            Amount = -request.Amount,
+            Amount = request.Amount,
             Description = request.Description,
-            Type = "Transfer",
+            Type = "expense",
             Date = request.Date,
             CreatedAt = DateTime.UtcNow,
             IsDeleted = false
         };
-
 
         var transaction2 = new Transaction
         {
@@ -81,7 +89,7 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
             AccountId = request.ToAccountId,
             Amount = request.Amount,
             Description = request.Description,
-            Type = "Transfer",
+            Type = "income",
             Date = request.Date,
             CreatedAt = DateTime.UtcNow,
             IsDeleted = false
@@ -191,4 +199,8 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
 
     }
 
+    public async Task CreateAsync(CreateTransferRequest request)
+    {
+        throw new NotImplementedException();
+    }
 }

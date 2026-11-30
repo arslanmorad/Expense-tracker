@@ -139,10 +139,10 @@ dialog form input:focus {
     color: #ef4444;
     padding: 10px 14px;
     border-radius: 8px;
-    margin-bottom: 1rem;
-    padding-left: 150px;
     font-size: 0.9rem;
     border: 1px solid #fecaca;
+    position: relative;
+    text-align: center;
 }
 
 budgets

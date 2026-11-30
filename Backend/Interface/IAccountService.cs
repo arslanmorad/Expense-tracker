@@ -8,4 +8,5 @@ public interface IAccountService
     Task<ServiceResult<UpdateAccResponse>> UpdateAsync(string userId, int accountId, UpdateAccRequest request);
     Task<ServiceResult<bool>> DeleteAsync(string userId, int accountId);
     Task<ServiceResult<ProjectedBalanceResponse>> GetProjectedBalanceViewAsync(string userId, int accountId);
+    Task<ServiceResult<GetNetWorthResponse>> GetNetWorthAsync(string userId, string preferredCurrency);
 }

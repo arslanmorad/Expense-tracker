@@ -9,7 +9,7 @@ export default function Transfers() {
   const [isCreateTransferPopup, setIsCreateTransferPopup] = useState(false);
   const [selectedTransfer, setSelectedTransfer] = useState(null);
   const [selectedAccount, setSelectedAccount] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const fetchAllTransfers = async (e) => {
@@ -51,91 +51,22 @@ export default function Transfers() {
   const handleCreateTransfer = () => {
     setIsCreateTransferPopup(true)
   }
-
-
-
-  function navigateHome(){
-    navigate("/MainPage");
-  }
-
-  function navigateAccounts(){
-    navigate("/Accounts");
-  }
-
-  function navigateCategories(){
-    navigate("/Categories");
-  }
-
-  function navigateBudgets(){
-    navigate("/Budgets");
-  }
-
-  function navigateTransactions(){
-    navigate("/Transactions");
-  }
-
-  function navigateTransfers(){
-    navigate("/Transfers");
-  }
-
-  function navigateAutoPayments(){
-    navigate("/AutoPayments");
-  }
-
-  function navigateImportBankStatement(){
-    navigate("/ImportBankStatement");
-  }
-
-  function navigateReports(){
-    navigate("/Reports");
-  }
-
-  function navigateNofications(){
-    navigate("/Nofications");
-  }
-
-  function navigateProfile(){
-    navigate("/Profile");
-  }
-
-  function navigateLogout(e){
-    e.preventDefault();
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-    window.location.href = "/Login";
-  }
-
+  
   useEffect(() => {
     fetchAllTransfers();
   }, [])
 
   return (
     <div>
-      <div>
-        <header className="mainPage-header">
-          <button className="header-btn" onClick={navigateHome}>Home</button>
-          <button className="header-btn" onClick={navigateAccounts}>Accounts</button>
-          <button className="header-btn" onClick={navigateCategories}>Categories</button>
-          <button className="header-btn" onClick={navigateBudgets}>Budgets</button>
-          <button className="header-btn" onClick={navigateTransactions}>Transactions</button>
-          <button className="header-btn" onClick={navigateTransfers}>Transfers</button>
-          <button className="header-btn" onClick={navigateAutoPayments}>Auto payments</button>
-          <button className="header-bank" onClick={navigateImportBankStatement}>Import bank statement</button>
-          <button className="header-btn" onClick={navigateReports}>Reports</button>
-          <button className="header-btn" onClick={navigateNofications}>Nofications</button>
-          <button className="header-btn" onClick={navigateProfile}>Profile</button>
-          <button className="header-btn" onClick={navigateLogout}>Logout</button>
-       </header>            
-      </div>
-
       <h1 className="transcationAccName">All transfers: </h1>
 
         <button className="viewTransaction-button" onClick={() => handleCreateTransfer()}>Create transfer</button>
         <h3 className="totalTransactions">Total transfers {allTransfers.length}:</h3>
 
       <div className="viewAcc-transactions">
-        {allTransfers.length === 0 ? (<p className="notMade">No transfers made</p>) : (
+        {loading ? (
+          <p className="notMade">Loading...</p>
+        ) : allTransfers.length === 0 ? (<p className="notMade">No transfers made</p>) : (
           allTransfers.map((transfer) => (
       <div className="viewTransaction-map" key={transfer.id}>
         <h3>Amount: {transfer.amount}</h3>

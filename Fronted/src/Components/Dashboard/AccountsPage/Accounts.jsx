@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_ENDPOINTS } from "../../../Configration/Urls";
-import Popup from "./CreateAccPopup";
 import CreateAccPopup from "./CreateAccPopup";
 import CreateTransactionPopup from "./CreateTransactionPopup";
 import EditAccPopup from "./EditAccPopup";
 import AccDeletePopup from "./AccDeletePopup";
 import CreateTransferPopup from "./CreateTransferPopup";
-import ViewAccTransfers from "./ViewAccTransfers";
 import "/src/Css/Dashboard/AccountPage/Accounts.css";
-
 
 export default function Accounts(){
     const navigate = useNavigate();
@@ -65,59 +62,6 @@ export default function Accounts(){
     fetchAllAccounts();
   }, [])
 
-   
-  function navigateHome(){
-    navigate("/MainPage");
-  }
-
-  function navigateAccounts(){
-    navigate("/Accounts");
-  }
-
-  function navigateCategories(){
-    navigate("/Categories");
-  }
-
-  function navigateBudgets(){
-    navigate("/Budgets");
-  }
-
-  function navigateTransactions(){
-    navigate("/Transactions");
-  }
-
-  function navigateTransfers(){
-    navigate("/Transfers");
-  }
-
-  function navigateAutoPayments(){
-    navigate("/AutoPayments");
-  }
-
-  function navigateImportBankStatement(){
-    navigate("/ImportBankStatement");
-  }
-
-   function navigateReports(){
-    navigate("/Reports");
-  }
-
-  function navigateNofications(){
-    navigate("/Nofications");
-  }
-
-  function navigateProfile(){
-    navigate("/Profile");
-  }
-
-  function navigateLogout(e){
-    e.preventDefault();
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-    window.location.href = "/Login";
-  }
-
   const handleCreateTransactionPopup = (account) => {
     setSelectedAccount(account);
     setIsCreateTransactionPopup(true);
@@ -148,36 +92,25 @@ export default function Accounts(){
 
 
     return(
-        <div className="account-page">
-        <header className="mainPage-header">
-          <button className="header-btn" onClick={navigateHome}>Home</button>
-          <button className="header-btn" onClick={navigateAccounts}>Accounts</button>
-          <button className="header-btn" onClick={navigateCategories}>Categories</button>
-          <button className="header-btn" onClick={navigateBudgets}>Budgets</button>
-          <button className="header-btn" onClick={navigateTransactions}>Transactions</button>
-          <button className="header-btn" onClick={navigateTransfers}>Transfers</button>
-          <button className="header-btn" onClick={navigateAutoPayments}>Auto payments</button>
-          <button className="header-bank" onClick={navigateImportBankStatement}>Import bank statement</button>
-          <button className="header-btn" onClick={navigateReports}>Reports</button>
-          <button className="header-btn" onClick={navigateNofications}>Nofications</button>
-          <button className="header-btn" onClick={navigateProfile}>Profile</button>
-          <button className="header-btn" onClick={navigateLogout}>Logout</button>
-       </header>
 
+        <div className="account-page">
+     
        <h2 className="accountPage-text">Manage all your financial accounts in one place</h2>
 
        <div className="create-account">
             <button onClick={() => setIsCreateAccountPopup(true)}>Create Account</button>
        </div>
   
-            {accounts.length === 0 ? (
+            {loading ? (
+          <p className="notMade">Loading...</p>
+        ) : accounts.length === 0 ? (
                 <p className="notMade">No accounts yet</p>
             ) : ( accounts.map((account) => (
                 <div className="account" key={account.id}>
                   <div className="account-info">
                     <h2 className="account-name">{account.name}</h2>
                     <h3 className="account-type">Type: {account.type}</h3>
-                    <h3 className="account-balance">Balance: {account.balance}$</h3>
+                    <h3 className="account-balance">Balance: {account.balance}{account.currencySymbol}</h3>
                     <h3 className="account-currency">Currency: {account.currency}</h3>
                     <h3 className="account-createdAt">Created At: {account.createdAt.split("T")[0]}</h3>
                   </div>

@@ -18,12 +18,14 @@ public class BudgetAlertService(IServiceScopeFactory _scopeFactory) : Background
                 foreach(var budget in budgets)
                 {
                     var totalSpent = await context.Transactions.Where(t => t.CategoryId == budget.CategoryId
+                    && t.UserId == budget.UserId
                     && t.Date.Year == DateTime.UtcNow.Year
                     && t.Date.Month == DateTime.UtcNow.Month
+                    && t.Type == "Expense"
                     && !t.IsDeleted)
                     .SumAsync(t => t.Amount);
 
-                    if (Math.Abs(totalSpent) > budget.MonthlyLimit)
+                    if (totalSpent > budget.MonthlyLimit)
                     {
                         var nofication = new Notification
                         {

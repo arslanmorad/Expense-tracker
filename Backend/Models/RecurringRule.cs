@@ -10,6 +10,7 @@ public class RecurringRule
 
     [ForeignKey("AccountId")]
     public Account? Account {get; set;}
+    public string Type {get; set;} = "Expense";
     public decimal Amount {get; set;}
     public int CategoryId {get; set;}
 

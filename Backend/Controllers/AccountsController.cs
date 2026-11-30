@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 [ApiController]
 [Route("api/accounts")]
 [Authorize]
-public class AccountsController(IAccountService _iAccountService, UserManager<ApplicationUser> _userManager) : ControllerBase
+public class AccountsController(IAccountService _IAccountService, UserManager<ApplicationUser> _userManager) : ControllerBase
 {
 
     [HttpPost("createAccount")]
@@ -18,7 +18,7 @@ public class AccountsController(IAccountService _iAccountService, UserManager<Ap
            return Unauthorized("User not found");
         }
 
-        var result = await _iAccountService.CreateAsync(user.Id, request);
+        var result = await _IAccountService.CreateAsync(user.Id, request);
         if (!result.Success)
         {
             return BadRequest(result.ErrorMessage);
@@ -36,7 +36,7 @@ public class AccountsController(IAccountService _iAccountService, UserManager<Ap
            return Unauthorized("User not found");
         }
 
-        var result = await _iAccountService.GetAllAsync(user.Id);
+        var result = await _IAccountService.GetAllAsync(user.Id);
         if (!result.Success)
         {
             return BadRequest(result.ErrorMessage);
@@ -55,7 +55,7 @@ public class AccountsController(IAccountService _iAccountService, UserManager<Ap
            return Unauthorized("User not found");
         }
 
-        var result = await _iAccountService.UpdateAsync(user.Id, accountId, request);
+        var result = await _IAccountService.UpdateAsync(user.Id, accountId, request);
         if (!result.Success)
         {
             return BadRequest(result.ErrorMessage);
@@ -74,7 +74,7 @@ public class AccountsController(IAccountService _iAccountService, UserManager<Ap
            return Unauthorized("User not found");
         }
 
-        var result = await _iAccountService.DeleteAsync(user.Id, accountId);
+        var result = await _IAccountService.DeleteAsync(user.Id, accountId);
         if (!result.Success)
         {
             return BadRequest(result.ErrorMessage);
@@ -92,7 +92,7 @@ public class AccountsController(IAccountService _iAccountService, UserManager<Ap
            return Unauthorized("User not found");
         }
 
-        var result = await _iAccountService.GetProjectedBalanceViewAsync(user.Id, accountId);
+        var result = await _IAccountService.GetProjectedBalanceViewAsync(user.Id, accountId);
         if (!result.Success)
         {
             return BadRequest(result.ErrorMessage);
@@ -100,5 +100,23 @@ public class AccountsController(IAccountService _iAccountService, UserManager<Ap
 
         return Ok(result.Data);
     } 
+
+    [HttpGet("getNetWorth")]
+    public async Task<ActionResult> GetNetWorth()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Unauthorized("User not found");
+        }
+
+        var result = await _IAccountService.GetNetWorthAsync(user.Id, user.PreferredCurrency);
+        if (!result.Success)
+        {
+            return BadRequest(result.ErrorMessage);
+        }
+
+        return Ok(result.Data);
+    }
 
 }

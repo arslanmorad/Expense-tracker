@@ -15,22 +15,20 @@ export default function Budgets() {
   const [isDeleteBudgetOpen, setIsDeleteBudgetOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedBudget, setSelectedBudget] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const formattedDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleDateString("en-US", {
       month: "long",
-      year: "numeric"
+      year: "numeric",
     });
-  }
+  };
 
   const fetchAllCategories = async (e) => {
-    
     const token = localStorage.getItem("token");
     if (!token) {
-      
       setLoading(false);
       return;
     }
@@ -38,10 +36,7 @@ export default function Budgets() {
     setLoading(true);
     setError(null);
 
-    
-
     try {
-      
       const response = await fetch(API_ENDPOINTS.getAllCategories, {
         headers: {
           Authorization: "Bearer " + token,
@@ -49,24 +44,19 @@ export default function Budgets() {
       });
 
       if (!response.ok) {
-        
         setError("Failed to fetch all categories");
         throw new Error("Failed to fetch all categories");
       }
 
       const data = await response.json();
-      
 
       const sortedCategories = data.sort(
         (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
       );
 
       setCategories(sortedCategories);
-
     } catch (error) {
-      
       setError(`Error fetching all categories: ${error}`);
-
     } finally {
       setLoading(false);
     }
@@ -75,7 +65,6 @@ export default function Budgets() {
   const fetchAllBudgets = async (e) => {
     const token = localStorage.getItem("token");
     if (!token) {
-      
       setError("User must be logged in");
       setLoading(false);
       return;
@@ -92,145 +81,59 @@ export default function Budgets() {
       });
 
       if (!response.ok) {
-        
         setError("Failed to fetch all budgets");
         throw new Error("Failed to fetch all budgets");
         return;
       }
 
       const data = await response.json();
-      
-      
+
       const sortedBudgets = data.sort(
         (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
       );
       setBudgets(sortedBudgets);
-
     } catch (error) {
-      
       setError(`Error fetching all budgets: ${error.message}`);
-
     } finally {
       setLoading(false);
     }
-  }
+  };
 
-    useEffect(() => {
-      fetchAllCategories();
-      fetchAllBudgets();
-    }, []);
+  const loadPageData = async () => {
+    setLoading(true);
+    setError(null);
+    await Promise.all([fetchAllBudgets(), fetchAllCategories()]);
+    setLoading(false);
+  };
 
-    function navigateHome() {
-      navigate("/MainPage");
-    }
+  useEffect(() => {
+    loadPageData();
+  }, []);
 
-    function navigateAccounts() {
-      navigate("/Accounts");
-    }
+  const handleCreateBudgetPopup = (category) => {
+    setSelectedCategory(category);
+    setIsCreateBudgetOpen(true);
+  };
 
-    function navigateCategories() {
-      navigate("/Categories");
-    }
+  const handleEditBudgetPopup = (budget, category) => {
+    setSelectedCategory(category);
+    setSelectedBudget(budget);
+    setIsEditBudgetOpen(true);
+  };
 
-    function navigateBudgets() {
-      navigate("/Budgets");
-    }
+  const handleDeleteBudgetPopup = (budget) => {
+    setSelectedBudget(budget);
+    setIsDeleteBudgetOpen(true);
+  };
 
-    function navigateTransactions() {
-      navigate("/Transactions");
-    }
+  return (
+    <div>
+      <h2 className="budgets-title">Budgets:</h2>
 
-    function navigateTransfers() {
-      navigate("/Transfers");
-    }
-
-    function navigateAutoPayments() {
-      navigate("/AutoPayments");
-    }
-
-     function navigateReports(){
-    navigate("/Reports");
-  }
-
-    function navigateImportBankStatement() {
-      navigate("/ImportBankStatement");
-    }
-
-    function navigateNofications() {
-      navigate("/Nofications");
-    }
-
-    function navigateProfile() {
-      navigate("/Profile");
-    }
-
-    function navigateLogout(e) {
-      e.preventDefault();
-      localStorage.removeItem("token");
-      localStorage.removeItem("refreshToken");
-      localStorage.removeItem("user");
-      window.location.href = "/Login";
-    }
-
-    const handleCreateBudgetPopup = (category) => {
-      setSelectedCategory(category);
-      setIsCreateBudgetOpen(true);
-    };
-
-    const handleEditBudgetPopup = (budget, category) => {
-      setSelectedCategory(category);
-      setSelectedBudget(budget);
-      setIsEditBudgetOpen(true);
-    };
-
-    const handleDeleteBudgetPopup = (budget) => {
-      setSelectedBudget(budget);
-      setIsDeleteBudgetOpen(true);
-    };
-
-    return (
-      <div>
-        <header className="mainPage-header">
-          <button className="header-btn" onClick={navigateHome}>
-            Home
-          </button>
-          <button className="header-btn" onClick={navigateAccounts}>
-            Accounts
-          </button>
-          <button className="header-btn" onClick={navigateCategories}>
-            Categories
-          </button>
-          <button className="header-btn" onClick={navigateBudgets}>
-            Budgets
-          </button>
-          <button className="header-btn" onClick={navigateTransactions}>
-            Transactions
-          </button>
-          <button className="header-btn" onClick={navigateTransfers}>
-            Transfers
-          </button>
-          <button className="header-btn" onClick={navigateAutoPayments}>
-            Auto payments
-          </button>
-          <button className="header-bank" onClick={navigateImportBankStatement}>
-            Import bank statement
-          </button>
-          <button className="header-btn" onClick={navigateReports}>Reports</button>
-          <button className="header-btn" onClick={navigateNofications}>
-            Nofications
-          </button>
-          <button className="header-btn" onClick={navigateProfile}>
-            Profile
-          </button>
-          <button className="header-btn" onClick={navigateLogout}>
-            Logout
-          </button>
-        </header>
-
-        <h2 className="budgets-title">Budgets:</h2>
-        
       <div className="viewAcc-transactions">
-        {categories.length === 0 ? (
+        {loading ? (
+          <p className="notMade">Loading...</p>
+        ) : categories.length === 0 ? (
           <p className="notMade">No Categories yet</p>
         ) : (
           categories.map((category) => (
@@ -241,31 +144,39 @@ export default function Budgets() {
                 readOnly
               />
               {category.budgets.length === 0 ? (
-                 <div className="categories-budgets">
-                   <p className="no-budgets">No budgets yet</p>
-                 </div>)
-
-               : (category.budgets.map((budget) => (
-                <div key={budget.id}>
-                  <p>2026 {budget.month} {budget.monthlyLimit}$</p>
-
-
-              <button className="edit-budget" onClick={() => handleEditBudgetPopup(budget, category)}>
-                Edit budget
-              </button>
-
-              <button className="delete-budget" onClick={() => handleDeleteBudgetPopup(budget)}>
-                Delete budget
-              </button>
+                <div className="categories-budgets">
+                  <p className="no-budgets">No budgets yet</p>
                 </div>
-              )))}
+              ) : (
+                category.budgets.map((budget) => (
+                  <div key={budget.id}>
+                    <p>
+                      2026 {budget.month} {budget.monthlyLimit}$
+                    </p>
 
-              <button className="create-budget" onClick={() => handleCreateBudgetPopup(category)}>
+                    <button
+                      className="edit-budget"
+                      onClick={() => handleEditBudgetPopup(budget, category)}
+                    >
+                      Edit budget
+                    </button>
+
+                    <button
+                      className="delete-budget"
+                      onClick={() => handleDeleteBudgetPopup(budget)}
+                    >
+                      Delete budget
+                    </button>
+                  </div>
+                ))
+              )}
+
+              <button
+                className="create-budget"
+                onClick={() => handleCreateBudgetPopup(category)}
+              >
                 Create budget
               </button>
-
- 
-       
             </div>
           ))
         )}
@@ -304,6 +215,6 @@ export default function Budgets() {
           />
         )}
       </div>
-      </div>
-    );
+    </div>
+  );
 }

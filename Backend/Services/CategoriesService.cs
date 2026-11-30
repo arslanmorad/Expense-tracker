@@ -16,6 +16,16 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
             return ServiceResult<CreateCategoryResponse>.Fail("User not found");
         }
 
+        if (request.Name.Length > 25)
+        {
+            return ServiceResult<CreateCategoryResponse>.Fail("Name must be fewer than 25 characters");
+        }
+
+        if (request.Icon.Length > 5)
+        {
+            return ServiceResult<CreateCategoryResponse>.Fail("Icon must be fewer than 5 characters");
+        }
+
         var category = new Category
         {
             UserId = user.Id,

@@ -39,7 +39,7 @@
 
 .input-group {
     text-align: left;
-    margin-bottom: 1.2rem;
+    margin-bottom: 1.1rem;
     position: relative;
     right: 20px;
 }
@@ -152,12 +152,11 @@
     text-align: center;
     position: relative;
     right: 3px;
-    margin-top: 30px;
+    top: 60px;
 }
 
 .login-mark{
     color: black;
     font-size: 12px;
-    margin-bottom: 1px;
     text-align: center;
 }

@@ -1,6 +1,6 @@
 
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:7000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 export const API_ENDPOINTS = {
     
@@ -11,12 +11,15 @@ export const API_ENDPOINTS = {
 
     updateMe: `${API_URL}/api/users/updateMe`,
 
+    changeCurrency: `${API_URL}/api/currency/changeCurrency`,
+
     createAccount: `${API_URL}/api/accounts/createAccount`,
     updateAccount: (AccountId) => `${API_URL}/api/accounts/updateAccount/${AccountId}`,
     deleteAccount: (AccountId) => `${API_URL}/api/accounts/deleteAccount/${AccountId}`,
     getAccount: `${API_URL}/api/accounts/getAccount`,
     getAllAccounts: `${API_URL}/api/accounts/getAllAccounts`,
     projectedbalanceView: `${API_URL}/api/accounts/projectedbalanceView`,
+    getNetWorth: `${API_URL}/api/accounts/getNetWorth`,
 
     createBudget: `${API_URL}/api/budgets/createBudget`,
     updateBudget: (BudgetId) => `${API_URL}/api/budgets/updateBudget/${BudgetId}`,

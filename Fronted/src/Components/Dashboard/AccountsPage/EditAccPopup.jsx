@@ -100,12 +100,17 @@ export default function EditAccPopup({account, onClose}){
         />
 
         <label>Currency</label>
-        <input
-          autoFocus
-          type="text"
+        <select
           value={currency}
           onChange={(c) => setCurrency(c.target.value)}
-        />
+        >
+          <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="RUB">RUB (₽)</option>
+            <option value="JOD">JOD (د.أ)</option>
+            <option value="SAR">SAR (⃁)</option>
+        </select>
 
         <button className="edit-form-button" type="submit">{loading ? "Edting..." : "Edit"}</button>
       </form>

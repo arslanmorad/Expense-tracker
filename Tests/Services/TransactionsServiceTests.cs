@@ -1,5 +1,6 @@
 
 
+using System.Reflection;
 using System.Security.Claims;
 using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
@@ -9,6 +10,7 @@ using MyApiProject.Migrations;
 
 public class TransactionsServiceTests
 {
+    private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
     private AppDbContext CreateInMemoryContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
@@ -53,7 +55,15 @@ public class TransactionsServiceTests
             Balance = 1000
         };
 
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
+
         context.Accounts.Add(account);
+        context.Categories.Add(category);
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var request = new CreateTransactionRequest(
@@ -61,7 +71,7 @@ public class TransactionsServiceTests
             Amount: 100,
             Type: "Income",
             Description: "Income test",
-            CategoryId: 1,
+            CategoryId: category.Id,
             Date: DateTime.UtcNow
         );
 
@@ -112,7 +122,15 @@ public class TransactionsServiceTests
             Balance = 1000
         };
 
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
+        
         context.Accounts.Add(account);
+        context.Categories.Add(category);
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var request = new CreateTransactionRequest(
@@ -120,7 +138,7 @@ public class TransactionsServiceTests
             Amount: 100,
             Type: "Expense",
             Description: "Expense test",
-            CategoryId: 1,
+            CategoryId: category.Id,
             Date: DateTime.UtcNow
         );
 
@@ -170,8 +188,16 @@ public class TransactionsServiceTests
             Currency = "USD",
             Balance = 50
         };
+        
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
 
         context.Accounts.Add(account);
+        context.Categories.Add(category);
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var request = new CreateTransactionRequest(
@@ -179,7 +205,7 @@ public class TransactionsServiceTests
             Amount: 100,
             Type: "Expense",
             Description: "Expense test",
-            CategoryId: 1,
+            CategoryId: category.Id,
             Date: DateTime.UtcNow
         );
 
@@ -226,7 +252,15 @@ public class TransactionsServiceTests
             Balance = 1000
         };
 
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
+
         context.Accounts.Add(account);
+        context.Categories.Add(category);
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var request = new CreateTransactionRequest(
@@ -234,7 +268,7 @@ public class TransactionsServiceTests
             Amount: 100,
             Type: "Income",
             Description: "Income test",
-            CategoryId: 1,
+            CategoryId: category.Id,
             Date: DateTime.UtcNow
         );
 
@@ -759,7 +793,7 @@ public class TransactionsServiceTests
 
         var request = new UpdateTransactionRequest
         (
-            Amount: 200,  
+            Amount: 200,
             Type: "Income",
             Description: "Updated",
             CategoryId: category.Id
@@ -775,7 +809,7 @@ public class TransactionsServiceTests
 
         var updatedAccount = await context.Accounts.FirstOrDefaultAsync(cancellationToken: TestContext.Current.CancellationToken);
         updatedAccount!.Balance.Should().Be(1100);
-        
+
     }
 
     [Fact]
@@ -836,7 +870,7 @@ public class TransactionsServiceTests
 
         var request = new UpdateTransactionRequest
         (
-            Amount: 200,  
+            Amount: 200,
             Type: "Income",
             Description: "Updated",
             CategoryId: category.Id
@@ -848,5 +882,423 @@ public class TransactionsServiceTests
 
         result.Success.Should().BeFalse();
         result.ErrorMessage.Should().Contain("own");
+    }
+
+    [Fact]
+    public async Task CreateTransaction_ZeroAmount_Rejects()
+    {
+        var mockUserManager = CreateMockUserManager();
+        var context = CreateInMemoryContext();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-123",
+            Email = "Test@example.com",
+            UserName = "testTest"
+        };
+
+        mockUserManager.Setup(m => m.GetUserAsync(It.IsAny<ClaimsPrincipal>()))
+        .ReturnsAsync(user);
+
+        var account = new Account
+        {
+            UserId = "user-123",
+            Name = "Checking",
+            Type = "Checking",
+            Currency = "USD",
+            Balance = 1000
+        };
+
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
+
+        context.Accounts.Add(account);
+        context.Categories.Add(category);
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var service = new TransactionService(mockUserManager.Object, context);
+
+        var request = new CreateTransactionRequest
+        (
+            AccountId: account.Id,
+            Amount: 0m,
+            Type: "Income",
+            Description: "Zero",
+            CategoryId: category.Id,
+            Date: DateTime.UtcNow
+        );
+
+        var claimsPrincipal = new ClaimsPrincipal();
+
+        var result = await service.CreateAsync(request, claimsPrincipal);
+
+        result.Success.Should().BeFalse("zero-amount transactions are meaningless");
+        result.ErrorMessage.Should().NotBeNullOrEmpty();
+        result.Data.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task CreateTransaction_NegativeAmount_Rejects()
+    {
+        var mockUserManager = CreateMockUserManager();
+        var context = CreateInMemoryContext();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-123",
+            Email = "Test@example.com",
+            UserName = "testTest"
+        };
+
+        mockUserManager.Setup(m => m.GetUserAsync(It.IsAny<ClaimsPrincipal>()))
+        .ReturnsAsync(user);
+
+        var account = new Account
+        {
+            UserId = "user-123",
+            Name = "Checking",
+            Type = "Checking",
+            Currency = "USD",
+            Balance = 1000
+        };
+
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
+
+        context.Accounts.Add(account);
+        context.Categories.Add(category);
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var service = new TransactionService(mockUserManager.Object, context);
+
+        var request = new CreateTransactionRequest
+        (
+            AccountId: account.Id,
+            Amount: -50m,
+            Type: "Expense",
+            Description: "Negative",
+            CategoryId: category.Id,
+            Date: DateTime.UtcNow
+        );
+
+        var claimsPrincipal = new ClaimsPrincipal();
+
+        var result = await service.CreateAsync(request, claimsPrincipal);
+
+        result.Success.Should().BeFalse("Amount must be positive, sign comes from type");
+        result.Data.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task CreateTransaction_InvalidType_Rejects()
+    {
+        var mockUserManager = CreateMockUserManager();
+        var context = CreateInMemoryContext();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-123",
+            Email = "Test@example.com",
+            UserName = "testTest"
+        };
+
+        mockUserManager.Setup(m => m.GetUserAsync(It.IsAny<ClaimsPrincipal>()))
+        .ReturnsAsync(user);
+
+        var account = new Account
+        {
+            UserId = "user-123",
+            Name = "Checking",
+            Type = "Checking",
+            Currency = "USD",
+            Balance = 1000
+        };
+
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
+
+        context.Accounts.Add(account);
+        context.Categories.Add(category);
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var service = new TransactionService(mockUserManager.Object, context);
+
+        var request = new CreateTransactionRequest
+        (
+            AccountId: account.Id,
+            Amount: 100m,
+            Type: "Refund",
+            Description: "Not a valid type",
+            CategoryId: category.Id,
+            Date: DateTime.UtcNow
+        );
+
+        var claimsPrincipal = new ClaimsPrincipal();
+
+        var result = await service.CreateAsync(request, claimsPrincipal);
+
+        result.Success.Should().BeFalse("Type must be income or expense");
+        result.Data.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task CreateTransaction_FutureDate_Handles()
+    {
+        var mockUserManager = CreateMockUserManager();
+        var context = CreateInMemoryContext();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-123",
+            Email = "Test@example.com",
+            UserName = "testTest"
+        };
+
+        mockUserManager.Setup(m => m.GetUserAsync(It.IsAny<ClaimsPrincipal>()))
+        .ReturnsAsync(user);
+
+        var account = new Account
+        {
+            UserId = "user-123",
+            Name = "Checking",
+            Type = "Checking",
+            Currency = "USD",
+            Balance = 1000
+        };
+
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
+
+        context.Accounts.Add(account);
+        context.Categories.Add(category);
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var service = new TransactionService(mockUserManager.Object, context);
+
+        var futureDate = DateTime.UtcNow.AddDays(30);
+        var request = new CreateTransactionRequest
+        (
+            AccountId: account.Id,
+            Amount: 100m,
+            Type: "Income",
+            Description: "Future rent",
+            CategoryId: category.Id,
+            Date: futureDate
+        );
+
+        var claimsPrincipal = new ClaimsPrincipal();
+
+        var result = await service.CreateAsync(request, claimsPrincipal);
+
+        result.Success.Should().BeTrue("future-dated transactions are pre-recorded, not rejected");
+        result.Data.Should().NotBeNull();
+        result.Data.Date.Should().Be(futureDate);
+    }
+
+    [Fact]
+    public async Task CreateTransaction_InvalidCategoryId_Rejects()
+    {
+        var mockUserManager = CreateMockUserManager();
+        var context = CreateInMemoryContext();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-123",
+            Email = "Test@example.com",
+            UserName = "testTest"
+        };
+
+        mockUserManager.Setup(m => m.GetUserAsync(It.IsAny<ClaimsPrincipal>()))
+        .ReturnsAsync(user);
+
+        var account = new Account
+        {
+            UserId = "user-123",
+            Name = "Checking",
+            Type = "Checking",
+            Currency = "USD",
+            Balance = 1000
+        };
+
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
+
+        context.Accounts.Add(account);
+        context.Categories.Add(category);
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var service = new TransactionService(mockUserManager.Object, context);
+
+        var request = new CreateTransactionRequest
+        (
+            AccountId: account.Id,
+            Amount: 100m,
+            Type: "Expense",
+            Description: "No category",
+            CategoryId: 999,
+            Date: DateTime.UtcNow
+        );
+
+        var claimsPrincipal = new ClaimsPrincipal();
+
+        var result = await service.CreateAsync(request, claimsPrincipal);
+
+        result.Success.Should().BeFalse("Category must exist and belong to user");
+        result.Data.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task CreateTransaction_AmountWithTooManyDecimals_Rounds()
+    {
+        var mockUserManager = CreateMockUserManager();
+        var context = CreateInMemoryContext();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-123",
+            Email = "Test@example.com",
+            UserName = "testTest"
+        };
+
+        mockUserManager.Setup(m => m.GetUserAsync(It.IsAny<ClaimsPrincipal>()))
+        .ReturnsAsync(user);
+
+        var account = new Account
+        {
+            UserId = "user-123",
+            Name = "Checking",
+            Type = "Checking",
+            Currency = "USD",
+            Balance = 1000
+        };
+
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
+
+        context.Accounts.Add(account);
+        context.Categories.Add(category);
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var service = new TransactionService(mockUserManager.Object, context);
+
+        var request = new CreateTransactionRequest
+        (
+            AccountId: account.Id,
+            Amount: 123.4597m,
+            Type: "Expense",
+            Description: "Rounding",
+            CategoryId: category.Id,
+            Date: DateTime.UtcNow
+        );
+
+        var claimsPrincipal = new ClaimsPrincipal();
+
+        var result = await service.CreateAsync(request, claimsPrincipal);
+
+        result.Success.Should().BeTrue("amount should be accepted and stored with 2 dp");
+        result.Data.Should().NotBeNull();
+        
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ChangesIncomeToExpense_AdjustsBalanceCorrectly()
+    {
+        var mockUserManager = CreateMockUserManager();
+        var context = CreateInMemoryContext();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-123",
+            Email = "Test@example.com",
+            UserName = "testTest"
+        };
+
+        mockUserManager.Setup(m => m.GetUserAsync(It.IsAny<ClaimsPrincipal>()))
+        .ReturnsAsync(user);
+
+        var account = new Account
+        {
+            UserId = "user-123",
+            Name = "Checking",
+            Type = "Checking",
+            Currency = "USD",
+            Balance = 1000
+        };
+
+        var category = new Category
+        {
+            UserId = "user-123",
+            Name = "Food",
+            Icon = "🍔"
+        };
+
+        context.Accounts.Add(account);
+        context.Categories.Add(category);
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var service = new TransactionService(mockUserManager.Object, context);
+
+        var createRequest = new CreateTransactionRequest
+        (
+            AccountId: account.Id,
+            Amount: 100m,
+            Type: "Income",
+            Description: "Salary",
+            CategoryId: category.Id,
+            Date: DateTime.UtcNow
+        );
+
+        var claimsPrincipal = new ClaimsPrincipal();
+
+        var result = await service.CreateAsync(createRequest, claimsPrincipal);
+        result.Success.Should().BeTrue();
+
+        var afterCreate = await context.Accounts.FindAsync(new object?[] { account.Id }, TestContext.Current.CancellationToken);
+        afterCreate!.Balance.Should().Be(1100m);
+
+        var updateRequest = new UpdateTransactionRequest(
+            Amount: 50m,
+            Type: "Expense",
+            Description: "Now an expense",
+            CategoryId: category.Id
+        );
+
+        var updateResult = await service.UpdateAsync(result.Data!.Id, updateRequest, claimsPrincipal);
+        updateResult.Success.Should().BeTrue();
+
+        var afterUpdate = await context.Accounts.FindAsync(new object?[] { account.Id }, TestContext.Current.CancellationToken);
+        afterUpdate!.Balance.Should().Be(950m);
+        
     }
 }

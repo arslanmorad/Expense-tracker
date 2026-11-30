@@ -113,14 +113,11 @@ export default function Login() {
         <p className="signup-link">
           Dont have an account? <a href="/Signup">Signup</a>
         </p>
-
+ 
         <p className="login-mark">© 2026 TrackWise</p>
       </div>
     </div>
 
-    <div>
-     <p className="login-footer">By using Spendee you agree with SpendWise Terms of Use, Privacy Policy</p>
-    </div>
     </>
     
   );

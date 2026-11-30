@@ -39,7 +39,7 @@ body {
   border-color: #E5E7EB;
 }
 
-.header-bank {
+.header-transactions {
   padding: 8px 16px;
   background: #4F46E5;
   color: white;
@@ -54,7 +54,7 @@ body {
   margin-left: 8px;
 }
 
-.header-bank:hover {
+.header-transactions:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
 }
@@ -303,4 +303,53 @@ body {
   background: #F9FAFB;
   border-radius: 12px;
   border: 2px dashed #E5E7EB;
+}
+
+
+.currency-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-left: 18px;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.currency-selector:hover {
+  border-color: #94a3b8;
+}
+
+.currency-selector:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.currency-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+  user-select: none;
+  cursor: pointer;
+}
+
+.currency-select {
+  background-color: transparent;
+  border: none;
+  outline: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+  padding-right: 20px;
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+}
+
+.currency-select option {
+  background-color: #ffffff;
+  color: #0f172a;
+  font-weight: 500;
 }

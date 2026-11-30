@@ -4,7 +4,7 @@
 using Microsoft.EntityFrameworkCore;
 using MyApiProject.Migrations;
 
-public class AccountService(AppDbContext _context) : IAccountService
+public class AccountService(AppDbContext _context, ICurrencyService _converter) : IAccountService
 {
     public async Task<ServiceResult<CreateAccResponse>> CreateAsync(string userId, CreateAccRequest request)
     {
@@ -18,12 +18,35 @@ public class AccountService(AppDbContext _context) : IAccountService
             return ServiceResult<CreateAccResponse>.Fail("Name cant be empty");
         }
 
+        if (request.Name.Length > 30)
+        {
+            return ServiceResult<CreateAccResponse>.Fail("Name must be fewer than 30 characters");
+        }
+
+        if (request.Type.Length > 30)
+        {
+            return ServiceResult<CreateAccResponse>.Fail("Type must be fewer than 30 characters");
+        }
+
+        if (request.Currency.Length > 5)
+        {
+            return ServiceResult<CreateAccResponse>.Fail("Currency must be fewer than 5 characters");
+        }
+
+        var symbol = request.Currency == "USD"
+    ? "$"
+    : (await _context.CurrencyRates
+        .Where(r => r.FromCurrency == "USD" && r.ToCurrency == request.Currency)
+        .Select(r => r.CurrencySymbol)
+        .FirstOrDefaultAsync()) ?? "$";
+
         var account = new Account
         {
             UserId = userId,
             Name = request.Name,
             Type = request.Type,
             Currency = request.Currency,
+            CurrencySymbol = symbol,
             Balance = 0,
             CreatedAt = DateTime.UtcNow
         };
@@ -37,7 +60,7 @@ public class AccountService(AppDbContext _context) : IAccountService
             UserId = userId,
             Action = "Created",
             OldValue = "N/A",
-            NewValue = $"Name: {account.Name}, Type: {account.Type}, Currency: {account.Currency}, Balance: {account.Balance}",
+            NewValue = $"Name: {account.Name}, Type: {account.Type}, Currency: {account.Currency}, CurrencySymbol: {account.CurrencySymbol}, Balance: {account.Balance}",
             Timestamp = DateTime.UtcNow
         };
 
@@ -49,15 +72,14 @@ public class AccountService(AppDbContext _context) : IAccountService
             Name: account.Name,
             Type: account.Type,
             Currency: account.Currency,
+            CurrencySymbol: account.CurrencySymbol,
             Balance: account.Balance,
             CreatedAt: account.CreatedAt
         );
 
         return ServiceResult<CreateAccResponse>.Ok(response);
-
-
-
     }
+
     public async Task<ServiceResult<List<Account>>> GetAllAsync(string userId)
     {
         if (string.IsNullOrEmpty(userId))
@@ -95,14 +117,25 @@ public class AccountService(AppDbContext _context) : IAccountService
             return ServiceResult<UpdateAccResponse>.Fail("You dont own this account");
         }
 
+   
+
         var oldName = account.Name;
         var oldType = account.Type;
         var oldCurrency = account.Currency;
+        var oldCurrencySymbol = account.CurrencySymbol;
         var oldBalance = account.Balance;
+
+        var symbol = request.Currency == "USD"
+        ? "$"
+        : (await _context.CurrencyRates
+        .Where(r => r.FromCurrency == "USD" && r.ToCurrency == request.Currency)
+        .Select(r => r.CurrencySymbol)
+        .FirstOrDefaultAsync()) ?? "$";
 
         account?.Name = request.Name;
         account?.Type = request.Type;
         account?.Currency = request.Currency;
+        account?.CurrencySymbol = symbol;
 
         var auditLog = new AuditLog
         {
@@ -110,8 +143,8 @@ public class AccountService(AppDbContext _context) : IAccountService
             EntityId = account!.Id,
             UserId = userId,
             Action = "Updated",
-            OldValue = $"Name: {oldName}, Type: {oldType}, Currency: {oldCurrency}, Balance: {oldBalance}",
-            NewValue = $"Name: {account.Name}, Type: {account.Type}, Currency: {account.Currency}, Balance: {account.Balance}",
+            OldValue = $"Name: {oldName}, Type: {oldType}, Currency: {oldCurrency}, CurrencySymbol: {oldCurrencySymbol}, Balance: {oldBalance}",
+            NewValue = $"Name: {account.Name}, Type: {account.Type}, Currency: {account.Currency}, CurrencySymbol: {account.CurrencySymbol} Balance: {account.Balance}",
             Timestamp = DateTime.UtcNow
         };
 
@@ -120,18 +153,16 @@ public class AccountService(AppDbContext _context) : IAccountService
         await _context.SaveChangesAsync();
 
         var response = new UpdateAccResponse(
-             Id: account.Id,
+            Id: account.Id,
             Name: account.Name,
             Type: account.Type,
             Currency: account.Currency,
+            CurrencySymbol: account.CurrencySymbol,
             Balance: account.Balance,
             UpdatedAt: DateTime.UtcNow
         );
 
         return ServiceResult<UpdateAccResponse>.Ok(response);
-
-
-
     }
     public async Task<ServiceResult<bool>> DeleteAsync(string userId, int accountId)
     {
@@ -169,8 +200,6 @@ public class AccountService(AppDbContext _context) : IAccountService
         await _context.SaveChangesAsync();
 
         return ServiceResult<bool>.NoContent("Account deleted successfully");
-
-
     }
     public async Task<ServiceResult<ProjectedBalanceResponse>> GetProjectedBalanceViewAsync(string userId, int accountId)
     {
@@ -241,7 +270,37 @@ public class AccountService(AppDbContext _context) : IAccountService
            CurrentBalance: account.Balance,
            Projections: projections.OrderBy(p => p.Date).ToList()
        ));
+    }
 
+    public async Task<ServiceResult<GetNetWorthResponse>> GetNetWorthAsync(string userId, string preferredCurrency)
+    {
+        if (string.IsNullOrEmpty(userId))
+        {
+            return ServiceResult<GetNetWorthResponse>.Fail("User not found");
+        }
+
+        if (string.IsNullOrEmpty(preferredCurrency))
+            preferredCurrency = "USD";
+
+        var accounts = await _context.Accounts
+            .Where(a => a.UserId == userId && !a.IsDeleted)
+            .ToListAsync();
+
+        var netWorth = accounts.Sum(a =>
+            _converter.Convert(a.Balance, a.Currency, preferredCurrency));
+
+        var symbol = preferredCurrency == "USD"
+     ? "$"
+     : (await _context.CurrencyRates
+         .Where(r => r.FromCurrency == "USD" && r.ToCurrency == preferredCurrency)
+         .Select(r => r.CurrencySymbol)
+         .FirstOrDefaultAsync()) ?? "$";
+
+        return ServiceResult<GetNetWorthResponse>.Ok(new GetNetWorthResponse(
+            NetWorth: netWorth,
+            PreferredCurrency: preferredCurrency,
+            CurrencySymbol: symbol
+        ));
 
     }
 }

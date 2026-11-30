@@ -4,16 +4,22 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Xunit.Sdk;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 
-public class TransactionControllerTests : IClassFixture<CustomWebApplicationFactory>
+
+public class TransactionControllerTest: IClassFixture<CustomWebApplicationFactory>
 {
     private readonly HttpClient _client;
+    private readonly AppDbContext _context;
 
-    public TransactionControllerTests(CustomWebApplicationFactory factory)
+    private readonly CustomWebApplicationFactory _factory;
+
+    public TransactionControllerTest(CustomWebApplicationFactory factory)
     {
         _client = factory.CreateClient();
+        _context = factory.Services.GetRequiredService<AppDbContext>();
+        _factory = factory;
         
     }
 
@@ -38,33 +44,41 @@ public class TransactionControllerTests : IClassFixture<CustomWebApplicationFact
         return body!.AccessToken;
     }
 
-    private async Task<AccountResponse> CreateAccount(string name, decimal initialBalance)
+    private async Task<AccountResponse> CreateAccount(string name, decimal initialBalance, Category category)
+{
+    var response = await _client.PostAsJsonAsync("/api/accounts/createAccount", new
     {
-        var response = await _client.PostAsJsonAsync("/api/accounts/createAccount", new
+        Name = name,
+        Type = "Checking",
+        Currency = "$"
+    });
+
+    var account = (await response.Content.ReadFromJsonAsync<AccountResponse>())!;
+
+    if (initialBalance > 0)
+    {
+        var tx = await _client.PostAsJsonAsync("/api/transactions/createTransaction", new
         {
-            Name = name,
-            Type = "Checking",
-            Currency = "$"
+            AccountId = account.Id,
+            Amount = initialBalance,
+            Type = "Income",
+            Description = "Initial balance",
+            CategoryId = category.Id,
+            Date = DateTime.UtcNow
         });
-
-        var account = await response.Content.ReadFromJsonAsync<AccountResponse>();
-
-        if (initialBalance > 0)
-        {
-            await _client.PostAsJsonAsync("/api/transactions/createTransaction", new
-            {              
-                AccountId = account!.Id,
-                Amount = initialBalance,
-                Type = "Income",
-                Description = "Initial balance",
-                CategoryId = 1,
-                Date = DateTime.UtcNow
-            });
-        }
-
-        return account!;
-        
+        tx.StatusCode.Should().Be(HttpStatusCode.OK, "funding the account must succeed");
     }
+
+    return account;
+}
+
+    private async Task<string> GetUserIdByEmail(string email)
+{
+    using var scope = _factory.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var user = await db.Users.FirstAsync(u => u.Email == email);
+    return user.Id;
+}
 
     [Fact]
     public async Task GetAllTransactions_NoToken_ReturnsUnauthorized()
@@ -82,7 +96,18 @@ public class TransactionControllerTests : IClassFixture<CustomWebApplicationFact
         _client.DefaultRequestHeaders.Authorization =
         new AuthenticationHeaderValue("Bearer", token);
 
-        var account = await CreateAccount("Checking", 1000);
+        var userId = await GetUserIdByEmail(email);
+
+
+        var category = new Category{
+            UserId = userId,
+            Name = "Food",
+            Icon = "🍔"
+        };
+       _context.Categories.Add(category);
+        await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var account = await CreateAccount("Checking", 1000, category);
 
         var response = await _client.PostAsJsonAsync("/api/transactions/createTransaction", new
         {
@@ -90,7 +115,7 @@ public class TransactionControllerTests : IClassFixture<CustomWebApplicationFact
             Amount = 100,
             Type = "Income",
             Description = "Test income",
-            CategoryId = 1,
+            CategoryId = category.Id,
             Date = DateTime.UtcNow
 
         }, TestContext.Current.CancellationToken);
@@ -113,7 +138,18 @@ public class TransactionControllerTests : IClassFixture<CustomWebApplicationFact
         _client.DefaultRequestHeaders.Authorization =
         new AuthenticationHeaderValue("Bearer", token);
 
-        var account = await CreateAccount("Checking", 100);
+        var userId = await GetUserIdByEmail(email);
+
+        var category = new Category{
+            UserId = userId,
+            Name = "Food",
+            Icon = "🍔"
+        };
+
+        _context.Categories.Add(category);
+        await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var account = await CreateAccount("Checking", 100, category);
 
         var response = await _client.PostAsJsonAsync("/api/transactions/createTransaction", new
         {
@@ -121,7 +157,7 @@ public class TransactionControllerTests : IClassFixture<CustomWebApplicationFact
             Amount = 200,
             Type = "Expense",
             Description = "Test expense",
-            CategoryId = 1,
+            CategoryId = category.Id,
             Date = DateTime.UtcNow
 
         }, TestContext.Current.CancellationToken);
@@ -138,7 +174,18 @@ public class TransactionControllerTests : IClassFixture<CustomWebApplicationFact
         _client.DefaultRequestHeaders.Authorization =
         new AuthenticationHeaderValue("Bearer", tokenA);
 
-        var accountA = await CreateAccount("Checking", 1000);
+        var userId = await GetUserIdByEmail(emailA);
+
+         var category = new Category{
+            UserId = userId,
+            Name = "Food",
+            Icon = "🍔"
+        };
+
+        _context.Categories.Add(category);
+        await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var accountA = await CreateAccount("Checking", 1000, category);
 
         var emailB = $"Test-{Guid.NewGuid()}@example.com";
         var tokenB = await SignupAndLogin(emailB);
@@ -159,7 +206,18 @@ public class TransactionControllerTests : IClassFixture<CustomWebApplicationFact
         _client.DefaultRequestHeaders.Authorization =
         new AuthenticationHeaderValue("Bearer", token);
 
-        var account = await CreateAccount("Checking", 1000);
+        var userId = await GetUserIdByEmail(email);
+
+        var category = new Category{
+            UserId = userId,
+            Name = "Food",
+            Icon = "🍔"
+        };
+
+        _context.Categories.Add(category);
+        await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var account = await CreateAccount("Checking", 1000, category);
 
         await _client.PostAsJsonAsync("/api/transactions/createTransaction", new
         {
@@ -167,7 +225,7 @@ public class TransactionControllerTests : IClassFixture<CustomWebApplicationFact
             Amount = 100,
             Type = "Income",
             Description = "Test income",
-            CategoryId = 1,
+            CategoryId = category.Id,
             Date = DateTime.UtcNow
 
         }, TestContext.Current.CancellationToken);

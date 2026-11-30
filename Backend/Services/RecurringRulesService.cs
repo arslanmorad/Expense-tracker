@@ -17,11 +17,18 @@ public class RecurringRulesService(UserManager<ApplicationUser> _userManager, Ap
             return ServiceResult<CreateRecurringRuleResponse>.Fail("User not found");
         }
 
+        if (request.Amount <= 0)
+        return ServiceResult<CreateRecurringRuleResponse>.Fail("Amount must be greater than zero");
+
+        if (request.Type != "Income" && request.Type != "Expense")
+        return ServiceResult<CreateRecurringRuleResponse>.Fail("Type must be 'Income' or 'Expense'");
+
         var recurringRule = new RecurringRule
         {
             UserId = user.Id,
             AccountId = request.AccountId,
             Amount = request.Amount,
+            Type = request.Type,
             CategoryId = request.CategoryId,
             Frequency = request.Frequency,
             NextRunDate = request.NextRunDate,
@@ -29,6 +36,7 @@ public class RecurringRulesService(UserManager<ApplicationUser> _userManager, Ap
         };
 
         _context.RecurringRules.Add(recurringRule);
+
         await _context.SaveChangesAsync();
 
         var auditLog = new AuditLog
@@ -50,6 +58,7 @@ public class RecurringRulesService(UserManager<ApplicationUser> _userManager, Ap
             Id: recurringRule.Id,
             AccountId: recurringRule.AccountId,
             Amount: recurringRule.Amount,
+            Type: recurringRule.Type,
             CategoryId: recurringRule.CategoryId,
             Frequency: recurringRule.Frequency,
             NextRunDate: recurringRule.NextRunDate
@@ -89,6 +98,9 @@ public class RecurringRulesService(UserManager<ApplicationUser> _userManager, Ap
             return ServiceResult<UpdateRecurringRuleResponse>.Fail("User not found");
         }
 
+        if (request.Amount <= 0)
+        return ServiceResult<UpdateRecurringRuleResponse>.Fail("Amount must be greater than zero");
+
         var recurringRule = await _context.RecurringRules.FirstOrDefaultAsync(r => r.Id == ruleId && !r.IsDeleted);
         if (recurringRule is null)
         {
@@ -106,14 +118,19 @@ public class RecurringRulesService(UserManager<ApplicationUser> _userManager, Ap
             return ServiceResult<UpdateRecurringRuleResponse>.Fail("You do now own this account");
         }
 
+        if (request.Type != "Income" && request.Type != "Expense")
+        return ServiceResult<UpdateRecurringRuleResponse>.Fail("Type must be 'Income' or 'Expense'");
+      
         var oldAccountId = recurringRule.AccountId;
         var oldAmount = recurringRule.Amount;
+        var oldType = recurringRule.Type;
         var oldCategoryId = recurringRule.CategoryId;
         var oldFrequency = recurringRule.Frequency;
         var oldNextRunDate = recurringRule.NextRunDate;
 
         recurringRule.AccountId = request.AccountId;
         recurringRule.Amount = request.Amount;
+        recurringRule.Type = request.Type;
         recurringRule.CategoryId = request.CategoryId;
         recurringRule.Frequency = request.Frequency;
         recurringRule.NextRunDate = request.NextRunDate;
@@ -136,14 +153,13 @@ public class RecurringRulesService(UserManager<ApplicationUser> _userManager, Ap
             Id: recurringRule.Id,
             AccountId: recurringRule.AccountId,
             Amount: recurringRule.Amount,
+            Type: recurringRule.Type,
             CategoryId: recurringRule.CategoryId,
             Frequency: recurringRule.Frequency,
             NextRunDate: recurringRule.NextRunDate
         );
 
         return ServiceResult<UpdateRecurringRuleResponse>.Ok(response);
-
-
     }
 
     public async Task<ServiceResult<bool>> DeleteAsync(int ruleId, ClaimsPrincipal claimsPrincipal)

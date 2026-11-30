@@ -42,6 +42,10 @@ namespace MyApiProject.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("CurrencySymbol")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -51,7 +55,7 @@ namespace MyApiProject.Migrations
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .IsRequired()
                         .HasColumnType("bytea");
 
                     b.Property<string>("Type")
@@ -118,6 +122,10 @@ namespace MyApiProject.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("PreferredCurrency")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
@@ -259,6 +267,129 @@ namespace MyApiProject.Migrations
                     b.HasIndex("ApplicationUserId");
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("CurrencyRate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CurrencySymbol")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FromCurrency")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Rate")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("ToCurrency")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CurrencyRates");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CurrencySymbol = "€",
+                            FromCurrency = "USD",
+                            Rate = 0.9116m,
+                            ToCurrency = "EUR",
+                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CurrencySymbol = "$",
+                            FromCurrency = "EUR",
+                            Rate = 1.0970m,
+                            ToCurrency = "USD",
+                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CurrencySymbol = "£",
+                            FromCurrency = "USD",
+                            Rate = 0.7630m,
+                            ToCurrency = "GBP",
+                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CurrencySymbol = "$",
+                            FromCurrency = "GBP",
+                            Rate = 1.3106m,
+                            ToCurrency = "USD",
+                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CurrencySymbol = "₽",
+                            FromCurrency = "USD",
+                            Rate = 82.0747m,
+                            ToCurrency = "RUB",
+                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CurrencySymbol = "$",
+                            FromCurrency = "RUB",
+                            Rate = 0.01218m,
+                            ToCurrency = "USD",
+                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CurrencySymbol = "د.أ",
+                            FromCurrency = "USD",
+                            Rate = 0.7090m,
+                            ToCurrency = "JOD",
+                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CurrencySymbol = "$",
+                            FromCurrency = "JOD",
+                            Rate = 1.4104m,
+                            ToCurrency = "USD",
+                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CurrencySymbol = "⃁",
+                            FromCurrency = "USD",
+                            Rate = 3.7500m,
+                            ToCurrency = "SAR",
+                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CurrencySymbol = "$",
+                            FromCurrency = "SAR",
+                            Rate = 0.2667m,
+                            ToCurrency = "USD",
+                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -457,6 +588,10 @@ namespace MyApiProject.Migrations
 
                     b.Property<DateTime>("NextRunDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("UserId")
                         .IsRequired()

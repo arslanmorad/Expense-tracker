@@ -6,6 +6,7 @@ import "/src/Css/Dashboard/AutoPaymentsPage/AutoPaymentsButtons.css";
 export default function EditAutoPaymentPopup({accounts, categories, autoPayment, onClose}){
     const dialogRef = useRef(null);
     const [amount, setAmount] = useState(autoPayment.amount);
+    const [type, setType] = useState(autoPayment.type);
     const [frequency, setFrequency] = useState(autoPayment.frequency);
     const [nextRunDate, setNextRunDate] = useState(new Date().toISOString().split("T")[0]);
     const [accountId, setAccountId] = useState(autoPayment.accountId);
@@ -22,6 +23,7 @@ export default function EditAutoPaymentPopup({accounts, categories, autoPayment,
         setAccountId(autoPayment.accountId);
         setCategoryId(autoPayment.categoryId)
         setAmount(autoPayment.amount);
+        setType(autoPayment.type);
         setFrequency(autoPayment.frequency);
 
         if (autoPayment.nextRunDate){
@@ -44,7 +46,7 @@ export default function EditAutoPaymentPopup({accounts, categories, autoPayment,
 
         setError(null);
 
-        if (!accountId || !categoryId || !amount || !frequency || !nextRunDate){
+        if (!accountId || !categoryId || !amount || !type || !frequency || !nextRunDate){
           setError("Fill in the requirements");
           return;
         }
@@ -53,6 +55,7 @@ export default function EditAutoPaymentPopup({accounts, categories, autoPayment,
             AccountId: accountId,
             CategoryId: categoryId,
             Amount: amount,
+            Type: type,
             Frequency: frequency,
             NextRunDate: new Date(nextRunDate).toISOString()
         };
@@ -109,6 +112,12 @@ export default function EditAutoPaymentPopup({accounts, categories, autoPayment,
                     {allAccounts.map((account) => (
                         <option value={account.id} key={account.id}>{`${account.name}`}</option>
                     ))}     
+                </select>
+
+                 <label className="frequencyLabel">Type</label>
+                <select value={type} onChange={(f) => setType(f.target.value)}>
+                <option value={"Expense"}>Expense</option>
+                <option value={"Income"}>Income</option>
                 </select>
 
            <label className="amountLabel">Amount</label>

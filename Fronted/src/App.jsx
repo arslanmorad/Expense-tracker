@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import reactLogo from './assets/react.svg';
-import viteLogo from './assets/vite.svg';
-import heroImg from './assets/hero.png';
 import './App.css';
 import Intro from './Components/Intro';
 import Login from './Components/Login';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import ForgetPassword from './Components/ForgetPassword';
 import ResetPassword from './Components/ResetPassword';
 import Signup from './Components/Signup';
@@ -22,36 +19,67 @@ import Profile from './Components/Dashboard/ProfilePage/Profile';
 import ViewAccTransactions from './Components/Dashboard/AccountsPage/ViewAccTransactions';
 import ViewAccTransfers from './Components/Dashboard/AccountsPage/ViewAccTransfers';
 import Reports from './Components/Dashboard/ReportsPage/Reports';
+import Navbar from './Components/Dashboard/Navbar';
+
+function DashboardLayout({ currency, setCurrency, setCurrencySymbol }) {
+  return (
+    <>
+      <Navbar
+        currency={currency}
+        setCurrency={setCurrency}
+        setCurrencySymbol={setCurrencySymbol}
+      />
+      <Outlet />
+    </>
+  );
+}
 
 function App() {
+  const [currency, setCurrency] = useState("USD");
+  const [currencySymbol, setCurrencySymbol] = useState("$");
 
-  return(
+  const currencyProps = {
+    currency,
+    setCurrency,
+    currencySymbol,
+    setCurrencySymbol,
+  };
+
+  return (
     <Routes>
-     <Route path='/Login' element={<Login/>}/>
-     <Route path='/Signup' element={<Signup/>}/>
-     <Route path='/ForgetPassword' element={<ForgetPassword/>}/>
-     <Route path='/ResetPassword' element={<ResetPassword/>}/>
-     <Route path='/MainPage' element={<MainPage/>}/>
-     <Route path='/Accounts' element={<Accounts/>}/>
-     <Route path='/Categories' element={<Categories/>}/>
-     <Route path='/Budgets' element={<Budgets/>}/>
-     <Route path='/Transactions' element={<Transactions/>}/>
-     <Route path='/Transfers' element={<Transfers/>}/>
-     <Route path='/AutoPayments' element={<AutoPayments/>}/>
-     <Route path='/ImportBankStatement' element={<ImportBankStatement/>}/>
-     <Route path='/Reports' element={<Reports/>}/>
-     <Route path='/Nofications' element={<Nofications/>}/>
-     <Route path='/ViewAccTransactions' element={<ViewAccTransactions/>}/>
-     <Route path='/ViewAccTransfers' element={<ViewAccTransfers/>}/>
-     <Route path='/Profile' element={<Profile/>}/>
+      <Route path="/Intro" element={<Intro />} />
+      <Route path="/Login" element={<Login />} />
+      <Route path="/Signup" element={<Signup />} />
+      <Route path="/ForgetPassword" element={<ForgetPassword />} />
+      <Route path="/ResetPassword" element={<ResetPassword />} />
 
-     <Route path="/Intro" element={<Intro/>}/>
+      <Route
+        element={
+          <DashboardLayout
+            currency={currency}
+            setCurrency={setCurrency}
+            setCurrencySymbol={setCurrencySymbol}
+          />
+        }
+      >
+        <Route path="/MainPage" element={<MainPage {...currencyProps} />} />
+        <Route path="/Accounts" element={<Accounts {...currencyProps} />} />
+        <Route path="/Categories" element={<Categories {...currencyProps} />} />
+        <Route path="/Budgets" element={<Budgets {...currencyProps} />} />
+        <Route path="/Transactions" element={<Transactions {...currencyProps} />} />
+        <Route path="/Transfers" element={<Transfers {...currencyProps} />} />
+        <Route path="/AutoPayments" element={<AutoPayments {...currencyProps} />} />
+        <Route path="/ImportBankStatement" element={<ImportBankStatement {...currencyProps} />} />
+        <Route path="/Reports" element={<Reports {...currencyProps} />} />
+        <Route path="/Nofications" element={<Nofications {...currencyProps} />} />
+        <Route path="/ViewAccTransactions" element={<ViewAccTransactions {...currencyProps} />} />
+        <Route path="/ViewAccTransfers" element={<ViewAccTransfers {...currencyProps} />} />
+        <Route path="/Profile" element={<Profile {...currencyProps} />} />
+      </Route>
 
-      <Route path="/" element={<Navigate to="/Intro"/>}/>
-
+      <Route path="/" element={<Navigate to="/Intro" />} />
     </Routes>
-  
-  )
+  );
 }
 
 export default App;

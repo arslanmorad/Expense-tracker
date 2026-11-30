@@ -360,7 +360,7 @@ Money-handling systems have real correctness requirements that code review alone
 
 - **Backend:** Deployed on Render as a Docker container, auto-deploying from `main`
 - **Frontend:** Deployed on Vercel, auto-deploying from `main`
-- **Database:** Render-managed PostgreSQL 15
+- **Database:** Neon-managed PostgreSQL
 
 Every push to `main` triggers automatic redeployment of both services.
 

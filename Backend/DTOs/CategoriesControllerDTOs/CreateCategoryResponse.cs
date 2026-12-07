@@ -1,3 +1,3 @@
 
 
-public record CreateCategoryResponse(int Id, string Name, string Icon, DateTime CreatedAt);
+public record CreateCategoryResponse(int Id, string Name, string Type, string Icon, DateTime CreatedAt);

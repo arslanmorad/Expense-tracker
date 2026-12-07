@@ -10,7 +10,7 @@ public class AccountsController(IAccountService _IAccountService, UserManager<Ap
 {
 
     [HttpPost("createAccount")]
-    public async Task<ActionResult> CreateAccountAsync(CreateAccRequest request)
+    public async Task<ActionResult> CreateAccountAsync(CreateAccRequest request, CancellationToken ct = default)
     {
         var user  = await _userManager.GetUserAsync(User);
         if (user is null)

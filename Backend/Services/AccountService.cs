@@ -48,6 +48,7 @@ public class AccountService(AppDbContext _context, ICurrencyService _converter) 
             Currency = request.Currency,
             CurrencySymbol = symbol,
             Balance = 0,
+            IsInNetWorth = request.IsInNetWorth,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -74,6 +75,7 @@ public class AccountService(AppDbContext _context, ICurrencyService _converter) 
             Currency: account.Currency,
             CurrencySymbol: account.CurrencySymbol,
             Balance: account.Balance,
+            IsInNetWorth: account.IsInNetWorth,
             CreatedAt: account.CreatedAt
         );
 
@@ -117,13 +119,12 @@ public class AccountService(AppDbContext _context, ICurrencyService _converter) 
             return ServiceResult<UpdateAccResponse>.Fail("You dont own this account");
         }
 
-   
-
         var oldName = account.Name;
         var oldType = account.Type;
         var oldCurrency = account.Currency;
         var oldCurrencySymbol = account.CurrencySymbol;
         var oldBalance = account.Balance;
+        var oldIsInWorth = account.IsInNetWorth;
 
         var symbol = request.Currency == "USD"
         ? "$"
@@ -136,6 +137,7 @@ public class AccountService(AppDbContext _context, ICurrencyService _converter) 
         account?.Type = request.Type;
         account?.Currency = request.Currency;
         account?.CurrencySymbol = symbol;
+        account?.IsInNetWorth = request.IsInNetWorth;
 
         var auditLog = new AuditLog
         {
@@ -143,8 +145,8 @@ public class AccountService(AppDbContext _context, ICurrencyService _converter) 
             EntityId = account!.Id,
             UserId = userId,
             Action = "Updated",
-            OldValue = $"Name: {oldName}, Type: {oldType}, Currency: {oldCurrency}, CurrencySymbol: {oldCurrencySymbol}, Balance: {oldBalance}",
-            NewValue = $"Name: {account.Name}, Type: {account.Type}, Currency: {account.Currency}, CurrencySymbol: {account.CurrencySymbol} Balance: {account.Balance}",
+            OldValue = $"Name: {oldName}, Type: {oldType}, Currency: {oldCurrency}, CurrencySymbol: {oldCurrencySymbol}, Balance: {oldBalance}, IsInNetWorth: {oldIsInWorth}",
+            NewValue = $"Name: {account.Name}, Type: {account.Type}, Currency: {account.Currency}, CurrencySymbol: {account.CurrencySymbol} Balance: {account.Balance}, IsInNetWorth: {account.IsInNetWorth}",
             Timestamp = DateTime.UtcNow
         };
 
@@ -159,6 +161,7 @@ public class AccountService(AppDbContext _context, ICurrencyService _converter) 
             Currency: account.Currency,
             CurrencySymbol: account.CurrencySymbol,
             Balance: account.Balance,
+            IsInNetWorth: account.IsInNetWorth,
             UpdatedAt: DateTime.UtcNow
         );
 
@@ -283,7 +286,7 @@ public class AccountService(AppDbContext _context, ICurrencyService _converter) 
             preferredCurrency = "USD";
 
         var accounts = await _context.Accounts
-            .Where(a => a.UserId == userId && !a.IsDeleted)
+            .Where(a => a.UserId == userId && a.IsInNetWorth && !a.IsDeleted)
             .ToListAsync();
 
         var netWorth = accounts.Sum(a =>

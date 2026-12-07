@@ -54,11 +54,6 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
             return ServiceResult<CreateTransferResponse>.Fail("Currencies must match");
         }
 
-        if (fromAccount.Balance < request.Amount)
-        {
-            return ServiceResult<CreateTransferResponse>.Fail("Not enough balance");
-        }
-
         var tranfer = new Transfer
         {
             UserId = user.Id,

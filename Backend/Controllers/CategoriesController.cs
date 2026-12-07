@@ -28,18 +28,28 @@ public class CategoriesController(ICategoriesService _categoriesService) : Contr
 
     }
 
-    [HttpGet("getAllCategories")]
-    public async Task<ActionResult> GetAllCategoriesAsync()
+    [HttpGet("getAllIncomeCategories")]
+    public async Task<ActionResult> GetAllIncomeCategoriesAsync()
     {
-       var response = await _categoriesService.GetAllAsync(User);
+       var response = await _categoriesService.GetAllIncomeAsync(User);
         if (!response.Success)
         {
             return BadRequest(response.ErrorMessage);
         }
 
-        return Ok(response.Data);
-;
-    
+        return Ok(response.Data);  
+    }
+
+    [HttpGet("getAllExpenseCategories")]
+    public async Task<ActionResult> GetAllExpenseCategoriesAsync()
+    {
+       var response = await _categoriesService.GetAllExpenseAsync(User);
+        if (!response.Success)
+        {
+            return BadRequest(response.ErrorMessage);
+        }
+
+        return Ok(response.Data);   
     }
 
     [HttpDelete("deleteCategory/{categoryId}")]
@@ -51,9 +61,7 @@ public class CategoriesController(ICategoriesService _categoriesService) : Contr
             return BadRequest(response.ErrorMessage);
         }
 
-        return Ok(response.Data);
-
-       
+        return Ok(response.Data); 
     }
 
     [HttpPut("updateCategory/{categoryId}")]
@@ -66,6 +74,5 @@ public class CategoriesController(ICategoriesService _categoriesService) : Contr
         }
 
         return Ok(response.Data);
-
     }
 }

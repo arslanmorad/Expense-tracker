@@ -30,6 +30,7 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
         {
             UserId = user.Id,
             Name = request.Name,
+            Type = request.Type,
             Icon = request.Icon,
             CreatedAt = DateTime.UtcNow         
         };
@@ -43,7 +44,7 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
             UserId = user.Id,
             Action = "Created",
             OldValue = "N/A",
-            NewValue = $"Name: {category.Name}, Icon: {category.Icon}",
+            NewValue = $"Name: {category.Name}, Type: {category.Type} Icon: {category.Icon}",
             Timestamp = DateTime.UtcNow
         };
 
@@ -55,6 +56,7 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
         var response = new CreateCategoryResponse(
             Id: category.Id,
             Name: category.Name,
+            Type: category.Type,
             Icon: category.Icon,
             CreatedAt: category.CreatedAt
         );      
@@ -63,16 +65,36 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
     
     }
 
-    public async Task<ServiceResult<List<Category>>> GetAllAsync(ClaimsPrincipal claimsPrincipal)
+    public async Task<ServiceResult<List<Category>>> GetAllIncomeAsync(ClaimsPrincipal claimsPrincipal)
     { 
-         var user = await _userManager.GetUserAsync(claimsPrincipal);
+        var user = await _userManager.GetUserAsync(claimsPrincipal);
         if (user is null)
         {
             return  ServiceResult<List<Category>>.Fail("User not found");
         }
 
         var categories = await _context.Categories
-        .Where(c => c.UserId == user.Id && !c.IsDeleted)
+        .Where(c => c.UserId == user.Id && c.Type == "Income" && !c.IsDeleted)
+        .Include(b => b.Budgets!.Where(b => !b.IsDeleted))
+        .ToListAsync();
+
+        if (categories is null)
+        {
+            return ServiceResult<List<Category>>.Fail("No categories found");
+        }
+
+        return ServiceResult<List<Category>>.Ok(categories);   
+    }
+    public async Task<ServiceResult<List<Category>>> GetAllExpenseAsync(ClaimsPrincipal claimsPrincipal)
+    { 
+        var user = await _userManager.GetUserAsync(claimsPrincipal);
+        if (user is null)
+        {
+            return  ServiceResult<List<Category>>.Fail("User not found");
+        }
+
+        var categories = await _context.Categories
+        .Where(c => c.UserId == user.Id && c.Type == "Expense" && !c.IsDeleted)
         .Include(b => b.Budgets!.Where(b => !b.IsDeleted))
         .ToListAsync();
 
@@ -82,8 +104,10 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
         }
 
         return ServiceResult<List<Category>>.Ok(categories);
-        
+
     }
+        
+    
     public async Task<ServiceResult<bool>> DeleteAsync(int categoryId, ClaimsPrincipal claimsPrincipal)
     {
          var user = await _userManager.GetUserAsync(claimsPrincipal);
@@ -111,7 +135,7 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
             EntityId = category.Id,
             UserId = user.Id,
             Action = "Deleted",
-            OldValue = $"Name {category.Name}, Icon: {category.Icon}",
+            OldValue = $"Name {category.Name}, Type: {category.Type} Icon: {category.Icon}",
             NewValue = "N/A",
             Timestamp = DateTime.UtcNow
         };
@@ -142,10 +166,22 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
             return ServiceResult<UpdateCategoryResponse>.Fail("You do not own this category");
         }
 
+         if (request.Name.Length > 25)
+        {
+            return ServiceResult<UpdateCategoryResponse>.Fail("Name must be fewer than 25 characters");
+        }
+
+        if (request.Icon.Length > 5)
+        {
+            return ServiceResult<UpdateCategoryResponse>.Fail("Icon must be fewer than 5 characters");
+        }
+
         var oldName = category.Name;
+        var oldType = category.Type;
         var oldIcon = category.Icon;
 
         category.Name = request.Name;
+        category.Type = request.Type;
         category.Icon = request.Icon;
 
         var auditLog = new AuditLog
@@ -154,8 +190,8 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
             EntityId = category.Id,
             UserId = user.Id,
             Action = "Updated",
-            OldValue = $"Name {oldName}, Icon: {oldIcon}",
-            NewValue = $"Name {category.Name}, Icon: {category.Icon}",
+            OldValue = $"Name {oldName}, Type: {oldType} Icon: {oldIcon}",
+            NewValue = $"Name {category.Name}, Type: {category.Type} Icon: {category.Icon}",
             Timestamp = DateTime.UtcNow
         };
 
@@ -166,6 +202,7 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
         var response = new UpdateCategoryResponse(
             Id: category.Id,
             Name: category.Name,
+            Type: category.Type,
             Icon: category.Icon
         );
 

@@ -44,11 +44,6 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             return ServiceResult<CreateTransactionResponse>.Fail("Amount must be greater than 0");
         }
 
-        if (request.Type == "Expense" && account.Balance < request.Amount)
-        {
-            return ServiceResult<CreateTransactionResponse>.Fail($"Not enough balance");
-        }
-
         if (request.Type == "Income")
         {
             account.Balance += request.Amount;
@@ -206,12 +201,7 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
         {
             balanceWithoutOldTransaction += transaction.Amount;
         }
-
-        if (request.Type == "Expense" && balanceWithoutOldTransaction < request.Amount)
-        {
-            return ServiceResult<UpdateTransactionResponse>.Fail($"Not enough balance");
-        }
-
+        
         if (transaction.Type == "Income")
         {
             account.Balance -= transaction.Amount;

@@ -5,6 +5,7 @@ import { useViewTransitionState } from "react-router-dom";
 export default function CreateCategoryPopup({ onClose }) {
   const dialogRef = useRef(null);
   const [name, setName] = useState("");
+  const [type, setType] = useState("Income");
   const [icon, setIcon] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -32,7 +33,8 @@ export default function CreateCategoryPopup({ onClose }) {
 
     const createCategory = {
       Name: name,
-      Icon: icon,
+      Type: type,
+      Icon: icon
     };
 
     setLoading(true);
@@ -80,9 +82,19 @@ export default function CreateCategoryPopup({ onClose }) {
           onChange={(n) => setName(n.target.value)}
         />
 
+        <label>Type</label>
+        <select
+          value={type}
+          onChange={(c) => setType(c.target.value)}
+        >
+            <option value="Income">Income</option>
+            <option value="Expense">Expense</option>
+        </select>
+
         <label>Icon</label>
         <input
           autoFocus
+          placeholder="Pick an emoji to visually identify this category"
           type="text"
           value={icon}
           onChange={(i) => setIcon(i.target.value)}

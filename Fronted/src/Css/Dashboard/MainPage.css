@@ -353,3 +353,66 @@ body {
   color: #0f172a;
   font-weight: 500;
 }
+
+
+.accountts-square {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.accountts-link {
+  display: contents;
+  text-decoration: none;
+  color: inherit;
+}
+
+.allAccountts {
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+}
+
+.accountts-map {
+  width: 100%;
+  margin: 0;
+}.mainPage-createTransaction-div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.mainPage-createTransaction {
+  display: inline-flex;
+  position: relative;
+  left: 28px;
+  gap: 8px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 10px;
+  background-color: #4f46e5;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  transition: all 0.3s ease;
+}
+
+.mainPage-createTransaction::before {
+  content: "+";
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mainPage-createTransaction:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+
+}
+
+.mainPage-createTransaction:active {
+  transform: translateY(0);
+}

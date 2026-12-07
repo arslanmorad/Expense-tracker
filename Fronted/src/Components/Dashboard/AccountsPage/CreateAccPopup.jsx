@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { API_ENDPOINTS } from "../../../Configration/Urls";
 import "/src/Css/Dashboard/AccountPage/CreateAccPopup.css";
+import QuestionMarkPopup from "./QuestionMarkPopup";
 
-export default function CreateAccPopup({onClose }) {
+export default function CreateAccPopup({onClose}) {
   const dialogRef = useRef(null);
   const [name, setName] = useState("");
-  const [type, setType] = useState("");
+  const [type, setType] = useState("Checking");
   const [currency, setCurrency] = useState("USD");
+  const [isInNetWorth, setIsInNetWorth] = useState(true);
+  const [isQuestionMarkPopup, setIsQuestionMarkPopup] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -35,6 +38,7 @@ export default function CreateAccPopup({onClose }) {
       Name: name,
       Type: type,
       Currency: currency,
+      isInNetWorth: isInNetWorth
     };
 
     setLoading(true);
@@ -82,20 +86,29 @@ export default function CreateAccPopup({onClose }) {
           onChange={(n) => setName(n.target.value)}
         />
 
-        <label>Type</label>
-        <input
-          autoFocus
-          type="text"
+        <div className="label-row">
+          <label>Type</label>
+        <button type="button" className="question-mark" onClick={() => setIsQuestionMarkPopup(true)}>?</button>
+        </div>
+        <select
           value={type}
-          onChange={(v) => setType(v.target.value)}
-        />
+          onChange={(c) => setType(c.target.value)}
+        >
+         <option value="Checking">Checking</option>
+            <option value="Savings">Savings</option>
+            <option value="Cash">Cash</option>
+            <option value="Credit Card">Credit Card</option>
+            <option value="Investment">Investment</option>
+            <option value="Other">Other</option>
+        </select>
+        
 
         <label>Currency</label>
         <select
           value={currency}
           onChange={(c) => setCurrency(c.target.value)}
         >
-          <option value="USD">USD ($)</option>
+            <option value="USD">USD ($)</option>
             <option value="EUR">EUR (€)</option>
             <option value="GBP">GBP (£)</option>
             <option value="RUB">RUB (₽)</option>
@@ -103,9 +116,18 @@ export default function CreateAccPopup({onClose }) {
             <option value="SAR">SAR (⃁)</option>
         </select>
 
+        <button aria-pressed={isInNetWorth}
+         className={`isInNetWorth-button ${isInNetWorth ? 'active' : ''}`}
+          type="button" onClick={() => setIsInNetWorth(!isInNetWorth)}>Include in Net Worth</button>
+
         <button className="create-form-button" type="submit">{loading ? "Creating..." : "Create"}</button>
       </form>
 
+      {isQuestionMarkPopup && (
+                  <QuestionMarkPopup onClose={() => {setIsQuestionMarkPopup(false);}}/>
+              )}
     </dialog>
+
+  
   );
 }

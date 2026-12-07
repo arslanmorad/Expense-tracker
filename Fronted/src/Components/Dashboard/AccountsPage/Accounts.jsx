@@ -9,16 +9,16 @@ import CreateTransferPopup from "./CreateTransferPopup";
 import "/src/Css/Dashboard/AccountPage/Accounts.css";
 
 export default function Accounts(){
-    const navigate = useNavigate();
-    const [accounts, setAccounts] = useState([]);
-    const [selectedAccount, setSelectedAccount] = useState(null);
-    const [isCreateAccountPopup, setIsCreateAccountPopup] = useState(false);
-    const [isCreateTransactionPopup, setIsCreateTransactionPopup] = useState(false);
-    const [isCreateTransferPopup, setIsCreateTransferPopup] = useState(false);
-    const [isEditAccPopup, setIsEditAccPopup] = useState(false);
-    const [isDeleteAccPopup, setIsDeleteAccPopup] = useState(false);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+  const navigate = useNavigate();
+  const [accounts, setAccounts] = useState([]);
+  const [selectedAccount, setSelectedAccount] = useState(null);
+  const [isCreateAccountPopup, setIsCreateAccountPopup] = useState(false);
+  const [isCreateTransactionPopup, setIsCreateTransactionPopup] = useState(false);
+  const [isCreateTransferPopup, setIsCreateTransferPopup] = useState(false);
+  const [isEditAccPopup, setIsEditAccPopup] = useState(false);
+  const [isDeleteAccPopup, setIsDeleteAccPopup] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
 
     const fetchAllAccounts = async (e) => {
@@ -112,6 +112,7 @@ export default function Accounts(){
                     <h3 className="account-type">Type: {account.type}</h3>
                     <h3 className="account-balance">Balance: {account.balance}{account.currencySymbol}</h3>
                     <h3 className="account-currency">Currency: {account.currency}</h3>
+                    <h3 className="account-isInNetWorth">Included in Net Worth: {account.isInNetWorth ? "Yes" : "No"}</h3>
                     <h3 className="account-createdAt">Created At: {account.createdAt.split("T")[0]}</h3>
                   </div>
                     

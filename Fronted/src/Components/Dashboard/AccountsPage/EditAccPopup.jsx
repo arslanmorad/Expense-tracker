@@ -9,6 +9,7 @@ export default function EditAccPopup({account, onClose}){
     const [name, setName] = useState(account.name);
     const [type, setType] = useState(account.type);
     const [currency, setCurrency] = useState(account.currency);
+    const [isInNetWorth, setIsInNetWorth] = useState(account.isInNetWorth);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
@@ -38,7 +39,8 @@ export default function EditAccPopup({account, onClose}){
         const editAccount = {
             Name: name,
             Type: type,
-            Currency: currency     
+            Currency: currency,
+            IsInNetWorth: isInNetWorth
         };
 
         setLoading(true);
@@ -60,11 +62,8 @@ export default function EditAccPopup({account, onClose}){
             }
 
             const data = await response.json();
-            
-
-            
+      
             onClose();
-
 
         } catch(error){
             setError("Error edit account");
@@ -92,12 +91,17 @@ export default function EditAccPopup({account, onClose}){
         />
 
         <label>Type</label>
-        <input
-          autoFocus
-          type="text"
+        <select
           value={type}
-          onChange={(v) => setType(v.target.value)}
-        />
+          onChange={(c) => setType(c.target.value)}
+        >
+         <option value="Checking">Checking</option>
+            <option value="Savings">Savings</option>
+            <option value="Cash">Cash</option>
+            <option value="Credit Card">Credit Card</option>
+            <option value="Investment">Investment</option>
+            <option value="Other">Other</option>
+        </select>
 
         <label>Currency</label>
         <select
@@ -112,9 +116,12 @@ export default function EditAccPopup({account, onClose}){
             <option value="SAR">SAR (⃁)</option>
         </select>
 
+        <button aria-pressed={isInNetWorth}
+         className={`isInNetWorth-button ${isInNetWorth ? 'active' : ''}`}
+          type="button" onClick={() => setIsInNetWorth(!isInNetWorth)}>Include in Net Worth</button>
+
         <button className="edit-form-button" type="submit">{loading ? "Edting..." : "Edit"}</button>
       </form>
-
     </dialog>
   );
     

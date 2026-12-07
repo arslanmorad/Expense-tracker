@@ -136,7 +136,7 @@ html, body{
     color: #9CA3AF;
     margin: 4px 0 0 0;
     position: relative;
-    top: 35px;
+    top: 2px;
 }
 
 .account-buttons {
@@ -219,4 +219,11 @@ html, body{
 
 .delete-account:hover {
     background: #FEE2E2;
+}
+
+.account-isInNetWorth {
+    font-size: 15px;
+    font-weight: 700;
+    color: #555555;
+    margin-top: 38px;  
 }

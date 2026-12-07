@@ -7,19 +7,18 @@ import DeleteCategoryPopup from "./DeleteCategoryPopup";
 import ViewCategoryTransactionsPopup from "./ViewCategoryTransactionsPopup";
 
 export default function Categories() {
-  const navigate = useNavigate();
-  const [categories, setCategories] = useState([]);
+  const [incomeCategories, setIncomeCategories] = useState([]);
+  const [expneseCategories, setExpenseCategories] = useState([]);
   const [isCreateCategoryOpen, setIsCreateCategoryOpen] = useState(false);
   const [isEditCategoryOpen, setIsEditCategoryOpen] = useState(false);
   const [isDeleteCategoryOpen, setIsDeleteCategoryOpen] = useState(false);
-  const [isViewCategoryTransactions, setIsViewCategoryTransactions] =
-    useState(false);
+  const [isViewCategoryTransactions, setIsViewCategoryTransactions] = useState(false);
   const [allTransactions, setAllTransactions] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchAllCategories = async (e) => {
+  const fetchAllIncomeCategories = async (e) => {
     const token = localStorage.getItem("token");
     if (!token) {
       setLoading(false);
@@ -30,15 +29,15 @@ export default function Categories() {
     setError(null);
 
     try {
-      const response = await fetch(API_ENDPOINTS.getAllCategories, {
+      const response = await fetch(API_ENDPOINTS.getAllIncomeCategories, {
         headers: {
           Authorization: "Bearer " + token,
         },
       });
 
       if (!response.ok) {
-        setError("Failed to fetch all categories");
-        throw new Error("Failed to fetch all categories");
+        setError("Failed to fetch all income categories");
+        throw new Error("Failed to fetch all income categories");
       }
 
       const data = await response.json();
@@ -46,13 +45,51 @@ export default function Categories() {
       const sortedCategories = data.sort(
         (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
       );
-      setCategories(sortedCategories);
+      setIncomeCategories(sortedCategories);
     } catch (error) {
-      setError(`Error fetching all categories: ${error}`);
+      setError(`Error fetching all income categories: ${error}`);
     } finally {
       setLoading(false);
     }
   };
+
+   const fetchAllExpenseCategories = async (e) => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch(API_ENDPOINTS.getAllExpenseCategories, {
+        headers: {
+          Authorization: "Bearer " + token,
+        },
+      });
+
+      if (!response.ok) {
+        setError("Failed to fetch all expense categories");
+        throw new Error("Failed to fetch all expense categories");
+      }
+
+      const data = await response.json();
+
+      const sortedCategories = data.sort(
+        (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+      );
+
+      setExpenseCategories(sortedCategories);
+
+    } catch (error) {
+      setError(`Error fetching all expense categories: ${error}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   const fetchAllCategoryTransactions = async () => {
     const token = localStorage.getItem("token");
@@ -92,7 +129,12 @@ export default function Categories() {
   const loadPageData = async () => {
     setLoading(true);
     setError(null);
-    await Promise.all([fetchAllCategories(), fetchAllCategoryTransactions()]);
+
+    await Promise.all(
+      [fetchAllIncomeCategories(),
+      fetchAllExpenseCategories(),
+      fetchAllCategoryTransactions()]);
+
     setLoading(false);
   }
 
@@ -126,13 +168,52 @@ export default function Categories() {
         Create category
       </button>
 
-      <div className="viewAcc-transactions">
+      <div className="categories-columns">
+          <div className="viewIncome-categories">
+        <h3>Income Categories</h3>
         {loading ? (
           <p className="notMade">Loading...</p>
-        ) : categories.length === 0 ? (
-          <p className="notMade">No categories yet</p>
+        ) : incomeCategories.length === 0 ? (
+          <p className="notMade">No income categories yet</p>
         ) : (
-          categories.map((category) => (
+          incomeCategories.map((category) => (
+            <div className="categories-map" key={category.id}>
+              <input
+                type="text"
+                value={`${category.name} ${category.icon} ${category.type}`}
+                readOnly
+              />
+              <button
+                className="view-transactions"
+                onClick={() => handleViewCategoryTransactionsPopup(category)}
+              >
+                View transactions
+              </button>
+              <button
+                className="edit-budget"
+                onClick={() => handleEditCategoryPopup(category)}
+              >
+                Edit category
+              </button>
+              <button
+                className="delete-budget"
+                onClick={() => handleDeleteCategoryPopup(category)}
+              >
+                Delete category
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+
+        <div className="viewExpense-categories">
+        <h3>Expense Categories</h3>
+        {loading ? (
+          <p className="notMade">Loading...</p>
+        ) : expneseCategories.length === 0 ? (
+          <p className="notMade">No expense categories yet</p>
+        ) : (
+          expneseCategories.map((category) => (
             <div className="categories-map" key={category.id}>
               <input
                 type="text"
@@ -160,12 +241,17 @@ export default function Categories() {
             </div>
           ))
         )}
+        </div>
 
+
+     </div>
+    
         {isCreateCategoryOpen && (
           <CreateCategoryPopup
             onClose={() => {
               setIsCreateCategoryOpen(false);
-              fetchAllCategories();
+              fetchAllIncomeCategories();
+              fetchAllExpenseCategories();
             }}
           />
         )}
@@ -175,7 +261,8 @@ export default function Categories() {
             category={selectedCategory}
             onClose={() => {
               setIsEditCategoryOpen(false);
-              fetchAllCategories();
+              fetchAllIncomeCategories();
+              fetchAllExpenseCategories();
             }}
           />
         )}
@@ -185,7 +272,8 @@ export default function Categories() {
             category={selectedCategory}
             onClose={() => {
               setIsDeleteCategoryOpen(false);
-              fetchAllCategories();
+              fetchAllIncomeCategories();
+              fetchAllExpenseCategories();
             }}
           />
         )}
@@ -196,11 +284,11 @@ export default function Categories() {
             category={selectedCategory}
             onClose={() => {
               setIsViewCategoryTransactions(false);
-              fetchAllCategories();
+              fetchAllIncomeCategories();
+              fetchAllExpenseCategories();
             }}
           />
         )}
-      </div>
     </div>
   );
 }

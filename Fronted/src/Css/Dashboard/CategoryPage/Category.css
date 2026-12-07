@@ -4,6 +4,7 @@
     backdrop-filter: blur(4px);
 }
 
+
 .editCategory-dialog {
     border: none;
     border-radius: 20px;
@@ -99,3 +100,39 @@
     background: #DBEAFE;
 }
 
+
+.categories-columns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+  margin-top: 20px;
+
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 34px 32px;
+  box-sizing: border-box;
+}
+
+.viewIncome-categories{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+
+}
+
+.viewExpense-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.viewIncome-categories h3,
+.viewExpense-categories h3 {
+  margin: 0 0 6px 0;
+  font-size: 18px;
+  font-weight: 700;
+}

@@ -29,7 +29,8 @@ export const API_ENDPOINTS = {
     createCategory: `${API_URL}/api/categories/createCategory`,
     updateCategory: (CategoryId) => `${API_URL}/api/categories/updateCategory/${CategoryId}`,
     deleteCategory: (CategoryId) => `${API_URL}/api/categories/deleteCategory/${CategoryId}`,
-    getAllCategories: `${API_URL}/api/categories/getAllCategories`,
+    getAllIncomeCategories: `${API_URL}/api/categories/getAllIncomeCategories`,
+    getAllExpenseCategories: `${API_URL}/api/categories/getAllExpenseCategories`,
 
     uploadFile: `${API_URL}/api/csvFileUpload/uploadFile`,
     confirmCsvImport: `${API_URL}/api/csvFileUpload/confirmImport`,

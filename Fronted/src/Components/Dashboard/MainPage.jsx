@@ -4,16 +4,18 @@ import "/src/Css/Dashboard/MainPage.css";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import "/src/Css/Dashboard/MainPage.css";
+import CreateTransactionPopup from "./TransactionsPage/CreateTransactionPopup";
 
-export default function MainPage({ currency, setCurrency, currencySymbol, setCurrencySymbol }) {
-  const navigate = useNavigate();
+export default function MainPage({currency, setCurrency, currencySymbol, setCurrencySymbol}) {
   const [netWorthF, setNetWorth] = useState(0);
   const [allAccounts, setAllAccounts] = useState([]);
   const [allTransactions, setAllTransactions] = useState([]);
   const [allTransfers, setAllTransfers] = useState([]);
   const [allCategories, setAllCategories] = useState([]);
+  const [allBudgets, setAllBudgets] = useState([]);
   const [allAutoPayments, setAllAutoPayments] = useState([]);
   const [balanceHistory, setBalanceHistory] = useState([]);
+  const [isCreateTransactionPopup, setIsCreateTransactionPopup] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -30,7 +32,6 @@ export default function MainPage({ currency, setCurrency, currencySymbol, setCur
       fetchCategoriesSpend(),
       fetchBalanceHistory(),
       fetchIncomeExpense(),
-      fetchNetWorth(),
     ]);
     setLoading(false);
   };
@@ -40,9 +41,8 @@ export default function MainPage({ currency, setCurrency, currencySymbol, setCur
   }, []);
 
   useEffect(() => {
-  fetchNetWorth();
-}, [currency]);
-
+    fetchNetWorth();
+  }, [currency]);
 
   const formattedDate = (dateString) => {
     const date = new Date(dateString);
@@ -376,166 +376,165 @@ export default function MainPage({ currency, setCurrency, currencySymbol, setCur
     }
   };
 
+    const handleCreateTransaction = () => {
+    setIsCreateTransactionPopup(true)
+    }
 
+if (loading) {
   return (
-    <div>
-      <div className="pagge-content">
-        <h3 className="nettWorth">
-          {netWorthF}
-          {currencySymbol}
-        </h3>
-
-        <Link to="/accounts" className="accountts-link">
-          <div className="accountts-square">
-            <h3 className="allAccountts">Accounts: </h3>
-            {loading ? (
-              <p className="notMade">Loading...</p>
-            ) : allAccounts.length === 0 ? (
-              <p className="noAccountts">No accounts yet</p>
-            ) : (
-              allAccounts.slice(0, 2).map((account) => (
-                <div className="accountts-map" key={account.id}>
-                  <h3 className="accountt-name">Name: {account.name}</h3>
-                  <h3 className="accountt-balance">
-                    {account.balance ? `$${account.balance.toFixed(2)}` : "N/A"}
-                  </h3>
-                </div>
-              ))
-            )}
-          </div>
-        </Link>
-
-        <Link to="/transactions" className="transactionns-link">
-          <div className="transacionns-square">
-            <h3 className="allTransactionns">Latest transactions: </h3>
-
-            {loading ? (
-              <p className="notMade">Loading...</p>
-            ) : allTransactions.length === 0 ? (
-              <p className="noTransactionns">No transactions made yet</p>
-            ) : (
-              allTransactions.slice(0, 3).map((transaction) => (
-                <div className="transactionns-map" key={transaction.id}>
-                  <h3 className="transactionn-amount">
-                    Amount: {transaction.amount}
-                  </h3>
-                  <h3 className="transactionn-description">
-                    Description: {transaction.description}
-                  </h3>
-                </div>
-              ))
-            )}
-          </div>
-        </Link>
-
-        <Link to="/Transfers" className="transferrs-link">
-          <div className="transferrs-square">
-            <h3 className="allTransferrs">Latest transfers: </h3>
-            {loading ? (
-              <p className="notMade">Loading...</p>
-            ) : allTransfers.length === 0 ? (
-              <p className="noTransferrs">No transfers made</p>
-            ) : (
-              allTransfers.slice(0, 3).map((transfer) => (
-                <div className="transfer-map" key={transfer.id}>
-                  <h3 className="transferr-amount">
-                    Amount: {transfer.amount}
-                  </h3>
-                  <h3 className="transferr-fromAccount">
-                    From account: {transfer.fromAccount.name}
-                  </h3>
-                  <h3 className="transferr-toAccount">
-                    To account: {transfer.toAccount.name}
-                  </h3>
-                </div>
-              ))
-            )}
-          </div>
-        </Link>
-
-        <Link to="/Categories" className="categorries-link">
-          <div className="categorries-square">
-            <h3 className="allCategorries">Latest categories</h3>
-            {loading ? (
-              <p className="notMade">Loading...</p>
-            ) : allCategories.length === 0 ? (
-              <p className="noCategorries">No categories yet</p>
-            ) : (
-              allCategories.slice(0, 3).map((category) => (
-                <div className="categorries-map" key={category.id}>
-                  <input
-                    className="categorry-input"
-                    type="text"
-                    value={`${category.name} ${category.icon}`}
-                    readOnly
-                  />
-                </div>
-              ))
-            )}
-          </div>
-        </Link>
-
-        <Link to="/Budgets" className="budgetts-link">
-          <div className="budgetts-square">
-            <h3 className="allBudgetts">Latest budgets: </h3>
-            {loading ? (
-              <p className="notMade">Loading...</p>
-            ) : allCategories.length === 0 ? (
-              <p className="noCategorries">No Categories yet</p>
-            ) : (
-              allCategories.map((category) => (
-                <div className="categorries-map" key={category.id}>
-                  <input
-                    className="categorry-input"
-                    type="text"
-                    value={`${category.name} ${category.icon}`}
-                    readOnly
-                  />
-
-                  {loading ? (
-                    <p className="notMade">Loading...</p>
-                  ) : category.budgets.length === 0 ? (
-                    <p className="noBudgetts">No budgets yet</p>
-                  ) : (
-                    category.budgets.slice(0, 3).map((budget) => (
-                      <div className="budgetts-map" key={budget.id}>
-                        <h3 className="budgett-createdAt">
-                          Created at: {formattedDate(budget.createdAt)}
-                        </h3>
-                        <h3 className="budgett-monthlyLimit">
-                          Monthly limit: {budget.monthlyLimit}
-                        </h3>
-                      </div>
-                    ))
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        </Link>
-
-        <Link to="/AutoPayments" className="autoPaymentts-link">
-          <div className="autoPaymentts-square">
-            <h3 className="allAutoPaymentts">Latest auto payemnts: </h3>
-            {loading ? (
-              <p className="notMade">Loading...</p>
-            ) : allAutoPayments.length === 0 ? (
-              <p className="noAutoPaymentts">No auto payments yet</p>
-            ) : (
-              allAutoPayments.slice(0, 3).map((autoPayment) => (
-                <div className="autoPaymentts-map" key={autoPayment.id}>
-                  <h3 className="autoPaymentt-amount">
-                    Amount: {autoPayment.amount}
-                  </h3>
-                  <h3 className="autoPaymentt-frequency">
-                    Frequency: {autoPayment.frequency}
-                  </h3>
-                </div>
-              ))
-            )}
-          </div>
-        </Link>
-      </div>
+    <div className="pagge-content">
+      <p className="notMade">Loading...</p>
     </div>
   );
 }
+
+return (
+  <div>
+    <div className="pagge-content">
+      <h3 className="nettWorth">
+        {netWorthF}
+        {currencySymbol}
+      </h3>
+
+      <div className="accountts-square">
+        <Link to="/accounts" className="accountts-link">
+          <h3 className="allAccountts">Accounts: </h3>
+          {
+            allAccounts.slice(0, 2).map((account) => (
+              <div className="accountts-map" key={account.id}>
+                <h3 className="accountt-name">Name: {account.name}</h3>
+                <h3 className="accountt-balance">
+                  {account.balance ? `$${account.balance.toFixed(2)}` : "N/A"}
+                </h3>
+              </div>
+             
+            ))
+          }
+
+        </Link>
+
+        
+        <div className="mainPage-createTransaction-div">
+          <button className="mainPage-createTransaction" onClick={() => handleCreateTransaction()}>Create transaction</button>
+        </div>
+        
+
+    
+      </div>
+
+    <Link to="/transactions" className="transactionns-link">
+      <div className="transacionns-square">
+        <h3 className="allTransactionns">Latest transactions: </h3>
+
+        {
+          allTransactions.slice(0, 3).map((transaction) => (
+            <div className="transactionns-map" key={transaction.id}>
+              <h3 className="transactionn-amount">
+                Amount: {transaction.amount}
+              </h3>
+              <h3 className="transactionn-description">
+                Description: {transaction.description}
+              </h3>
+            </div>
+          ))
+        }
+      </div>
+    </Link>
+
+    <Link to="/Transfers" className="transferrs-link">
+      <div className="transferrs-square">
+        <h3 className="allTransferrs">Latest transfers: </h3>
+        {
+          allTransfers.slice(0, 3).map((transfer) => (
+            <div className="transfer-map" key={transfer.id}>
+              <h3 className="transferr-amount">Amount: {transfer.amount}</h3>
+              <h3 className="transferr-fromAccount">
+                From account: {transfer.fromAccount.name}
+              </h3>
+              <h3 className="transferr-toAccount">
+                To account: {transfer.toAccount.name}
+              </h3>
+            </div>
+          ))
+        }
+      </div>
+    </Link>
+
+    <Link to="/Categories" className="categorries-link">
+      <div className="categorries-square">
+        <h3 className="allCategorries">Latest categories</h3>
+        {
+          allCategories.slice(0, 3).map((category) => (
+            <div className="categorries-map" key={category.id}>
+              <input
+                className="categorry-input"
+                type="text"
+                value={`${category.name} ${category.icon}`}
+                readOnly
+              />
+            </div>
+          ))
+        }
+      </div>
+    </Link>
+
+    <Link to="/Budgets" className="budgetts-link">
+      <div className="budgetts-square">
+        <h3 className="allBudgetts">Latest budgets: </h3>
+        {
+          allCategories.map((category) => (
+            <div className="categorries-map" key={category.id}>
+              <input
+                className="categorry-input"
+                type="text"
+                value={`${category.name} ${category.icon}`}
+                readOnly
+              />
+
+              {loading ? (
+                <p className="notMade">Loading...</p>
+              ) : category.budgets.length === 0 ? (
+                <p className="noBudgetts">No budgets yet</p>
+              ) : (
+                category.budgets.slice(0, 3).map((budget) => (
+                  <div className="budgetts-map" key={budget.id}>
+                    <h3 className="budgett-createdAt">
+                      Created at: {formattedDate(budget.createdAt)}
+                    </h3>
+                    <h3 className="budgett-monthlyLimit">
+                      Monthly limit: {budget.monthlyLimit}
+                    </h3>
+                  </div>
+                ))
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </Link>
+
+    <Link to="/AutoPayments" className="autoPaymentts-link">
+      <div className="autoPaymentts-square">
+        <h3 className="allAutoPaymentts">Latest auto payemnts: </h3>
+        {
+          allAutoPayments.slice(0, 3).map((autoPayment) => (
+            <div className="autoPaymentts-map" key={autoPayment.id}>
+              <h3 className="autoPaymentt-amount">
+                Amount: {autoPayment.amount}
+              </h3>
+              <h3 className="autoPaymentt-frequency">
+                Frequency: {autoPayment.frequency}
+              </h3>
+            </div>
+          ))
+        }
+      </div>
+    </Link>
+  </div>
+ 
+  {isCreateTransactionPopup && (
+            <CreateTransactionPopup accounts={allAccounts} onClose={() => {setIsCreateTransactionPopup(false); fetchAllTransactions()}}/>
+          )}
+
+  </div>
+)}

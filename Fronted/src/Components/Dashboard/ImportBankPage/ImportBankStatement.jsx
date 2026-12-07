@@ -45,20 +45,34 @@ export default function ImportBankStatement(){
     };
 
     const fetchCategories = async () => {
-        const token = localStorage.getItem("token");
-        if (!token) return;
+    const token = localStorage.getItem("token");
+    if (!token) return;
 
-        try {
-            const response = await fetch(API_ENDPOINTS.getAllCategories, {
+    try {
+        const [incomeRes, expenseRes] = await Promise.all([
+            fetch(API_ENDPOINTS.getAllIncomeCategories, {
                 headers: { Authorization: "Bearer " + token },
-            });
-            const data = await response.json();
-            setCategories(data);
-        } catch (error) {
-            setError(`Error fetching all categories: ${error.message}`);
-            
+            }),
+            fetch(API_ENDPOINTS.getAllExpenseCategories, {
+                headers: { Authorization: "Bearer " + token },
+            }),
+        ]);
+
+        if (!incomeRes.ok || !expenseRes.ok) {
+            throw new Error("Failed to fetch categories");
         }
-    };
+
+        const [incomeData, expenseData] = await Promise.all([
+            incomeRes.json(),
+            expenseRes.json(),
+        ]);
+
+        setCategories([...incomeData, ...expenseData]);
+    } catch (error) {
+        setError(`Error fetching all categories: ${error.message}`);
+    }
+};
+
 
     const handleFileChange = (e) => {
         const selectedFile = e.target.files[0];

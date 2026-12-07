@@ -148,37 +148,34 @@ export default function MainPage({currency, setCurrency, currencySymbol, setCurr
     }
   };
 
-  const fetchAllCategories = async (e) => {
+    const fetchAllCategories = async () => {
     const token = localStorage.getItem("token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
-    setError(null);
-    setLoading(true);
+    if (!token) return;
 
     try {
-      const response = await fetch(API_ENDPOINTS.getAllCategories, {
-        headers: {
-          Authorization: "bearer " + token,
-        },
-      });
+        const [incomeRes, expenseRes] = await Promise.all([
+            fetch(API_ENDPOINTS.getAllIncomeCategories, {
+                headers: { Authorization: "Bearer " + token },
+            }),
+            fetch(API_ENDPOINTS.getAllExpenseCategories, {
+                headers: { Authorization: "Bearer " + token },
+            }),
+        ]);
 
-      if (!response.ok) {
-        setError("Failed to fetch all categories");
-        throw new Error("Failed to fetch all categories");
-      }
+        if (!incomeRes.ok || !expenseRes.ok) {
+            throw new Error("Failed to fetch categories");
+        }
 
-      const data = await response.json();
+        const [incomeData, expenseData] = await Promise.all([
+            incomeRes.json(),
+            expenseRes.json(),
+        ]);
 
-      setAllCategories(data);
+        setAllCategories([...incomeData, ...expenseData]);
     } catch (error) {
-      setError("Error fetching all categories: ", error);
-    } finally {
-      setLoading(false);
+        setError(`Error fetching all categories: ${error.message}`);
     }
-  };
+};
 
   const fetchAllBudgets = async (e) => {
     const token = localStorage.getItem("token");

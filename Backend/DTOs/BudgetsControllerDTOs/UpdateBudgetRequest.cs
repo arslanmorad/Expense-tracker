@@ -1,3 +1,3 @@
 
 
-public record UpdateBudgetRequest(int CategoryId, decimal MonthlyLimit, string Month);
+public record UpdateBudgetRequest(int CategoryId, int? SubCategoryId, decimal MonthlyLimit, string Month);

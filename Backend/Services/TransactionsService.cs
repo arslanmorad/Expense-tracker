@@ -26,12 +26,18 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             return ServiceResult<CreateTransactionResponse>.Fail("You don't own this account");
         }
 
-        var category = await _context.Categories
-        
+        var category = await _context.Categories 
         .FirstOrDefaultAsync(c => c.Id == request.CategoryId && c.UserId == user.Id && !c.IsDeleted);
         if (category is null)
         {
             return ServiceResult<CreateTransactionResponse>.Fail("Category not found or does not belong to you");
+        }
+
+        var subCategory = await _context.SubCategories
+        .FirstOrDefaultAsync(sc => sc.Id == request.SubCategoryId && category.UserId == user.Id && !sc.IsDeleted);
+        if (subCategory is null)
+        {
+            return ServiceResult<CreateTransactionResponse>.Fail("Sub-Category not found or does not belong to you");
         }
 
         if (request.Type != "Income" && request.Type != "Expense")
@@ -61,6 +67,7 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             Type = request.Type,
             Description = request.Description,
             CategoryId = request.CategoryId,
+            SubCategoryId = request.SubCategoryId,
             Date = request.Date,
             CreatedAt = DateTime.UtcNow
         };
@@ -74,7 +81,7 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             UserId = user.Id,
             Action = "Created",
             OldValue = "N/A",
-            NewValue = $"account: {transaction.AccountId}, Amount: {transaction.Amount}, Category: {transaction.CategoryId} Description: {transaction.Description}",
+            NewValue = $"account: {transaction.AccountId}, Amount: {transaction.Amount}, Category: {transaction.CategoryId}, SubCategory: {transaction.SubCategoryId} Description: {transaction.Description}",
             Timestamp = DateTime.UtcNow
         };
 
@@ -100,7 +107,8 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             Description: transaction.Description,
             CreatedAt: transaction.CreatedAt,
             Date: transaction.Date,
-            CategoryId: transaction.CategoryId
+            CategoryId: transaction.CategoryId,
+            SubCategoryId: transaction.SubCategoryId
         );
 
         return ServiceResult<CreateTransactionResponse>.Ok(response);
@@ -191,6 +199,13 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             return ServiceResult<UpdateTransactionResponse>.Fail("Category not found or does not belong to you");
         }
 
+        var subCategory = await _context.Categories
+        .FirstOrDefaultAsync(sc => sc.Id == request.SubCategoryId && sc.UserId == user.Id && !sc.IsDeleted);
+        if (subCategory is null)
+        {
+            return ServiceResult<UpdateTransactionResponse>.Fail("Sub-Category not found or does not belong to you");
+        }
+
         var balanceWithoutOldTransaction = account.Balance;
 
         if (transaction.Type == "Income")
@@ -214,10 +229,12 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
         var oldAccountId = transaction.AccountId;
         var oldAmount = transaction.Amount;
         var oldCategoryId = transaction.CategoryId;
+        var oldSubCategoryId = transaction.SubCategoryId;
         var oldDescription = transaction.Description;
 
         transaction.Amount = request.Amount;
         transaction.CategoryId = request.CategoryId;
+        transaction.SubCategoryId = request.SubCategoryId;
         transaction.Type = request.Type;
         transaction.Description = request.Description;
 
@@ -236,8 +253,8 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             EntityId = transaction.Id,
             UserId = user.Id,
             Action = "Updated",
-            OldValue = $"Account: {oldAccountId}, Amount: {oldAmount}, Category: {oldCategoryId}, Description: {oldDescription}",
-            NewValue = $"account: {transaction.AccountId}, Amount: {transaction.Amount}, Category: {transaction.CategoryId} Description: {transaction.Description}",
+            OldValue = $"Account: {oldAccountId}, Amount: {oldAmount}, Category: {oldCategoryId}, Sub-Category: {oldSubCategoryId} Description: {oldDescription}",
+            NewValue = $"account: {transaction.AccountId}, Amount: {transaction.Amount}, Category: {transaction.CategoryId}, Sub-Category: {transaction.SubCategoryId}, Description: {transaction.Description}",
             Timestamp = DateTime.UtcNow
         };
 
@@ -264,7 +281,8 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             Description: transaction.Description,
             CreatedAt: transaction.CreatedAt,
             Date: transaction.Date,
-            CategoryId: transaction.CategoryId
+            CategoryId: transaction.CategoryId,
+            SubCategoryId: transaction.SubCategoryId
         );
 
         return ServiceResult<UpdateTransactionResponse>.Ok(response);
@@ -314,7 +332,7 @@ public class TransactionService(UserManager<ApplicationUser> _userManager, AppDb
             EntityId = transaction.Id,
             UserId = user.Id,
             Action = "Deleted",
-            OldValue = $"account: {transaction.AccountId}, Amount: {transaction.Amount}, Category: {transaction.CategoryId} Description: {transaction.Description}",
+            OldValue = $"account: {transaction.AccountId}, Amount: {transaction.Amount}, Category: {transaction.CategoryId}, Sub-Category: {transaction.SubCategoryId} Description: {transaction.Description}",
             NewValue = "N/A",
             Timestamp = DateTime.UtcNow
         };

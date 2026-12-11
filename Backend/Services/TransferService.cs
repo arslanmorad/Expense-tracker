@@ -49,9 +49,52 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
             return ServiceResult<CreateTransferResponse>.Fail("Amount must be greater than zero");
         }
 
+        decimal convertedAmount = request.Amount;
+        decimal exchangeRate = 1m;
+
         if (fromAccount.Currency != toAccount.Currency)
         {
-            return ServiceResult<CreateTransferResponse>.Fail("Currencies must match");
+            var directRate = await _context.CurrencyRates
+                .FirstOrDefaultAsync(r => r.FromCurrency == fromAccount.Currency && r.ToCurrency == toAccount.Currency);
+
+            if (directRate is not null)
+            {
+                exchangeRate = directRate.Rate;
+                convertedAmount = Math.Round(request.Amount * exchangeRate, 2, MidpointRounding.ToEven);
+            }
+            else
+            {
+                decimal fromUsdRate = 1m;
+                if (fromAccount.Currency != "USD")
+                {
+                    var fromRateRow = await _context.CurrencyRates
+                        .FirstOrDefaultAsync(r => r.FromCurrency == "USD" && r.ToCurrency == fromAccount.Currency);
+
+                    if (fromRateRow is null || fromRateRow.Rate <= 0)
+                    {
+                        return ServiceResult<CreateTransferResponse>.Fail($"Exchange rate not found for {fromAccount.Currency}");
+                    }
+
+                    fromUsdRate = fromRateRow.Rate;
+                }
+
+                decimal toUsdRate = 1m;
+                if (toAccount.Currency != "USD")
+                {
+                    var toRateRow = await _context.CurrencyRates
+                        .FirstOrDefaultAsync(r => r.FromCurrency == "USD" && r.ToCurrency == toAccount.Currency);
+
+                    if (toRateRow is null || toRateRow.Rate <= 0)
+                    {
+                        return ServiceResult<CreateTransferResponse>.Fail($"Exchange rate not found for {toAccount.Currency}");
+                    }
+
+                    toUsdRate = toRateRow.Rate;
+                }
+
+                exchangeRate = toUsdRate / fromUsdRate;
+                convertedAmount = Math.Round(request.Amount * exchangeRate, 2, MidpointRounding.ToEven);
+            }
         }
 
         var tranfer = new Transfer
@@ -63,7 +106,6 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
             Description = request.Description,
             CreatedAt = DateTime.UtcNow,
             Date = request.Date
-
         };
 
         var transaction1 = new Transaction
@@ -82,7 +124,7 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
         {
             UserId = user.Id,
             AccountId = request.ToAccountId,
-            Amount = request.Amount,
+            Amount = convertedAmount,
             Description = request.Description,
             Type = "income",
             Date = request.Date,
@@ -96,7 +138,7 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
         _context.Transactions.Add(transaction2);
 
         fromAccount.Balance -= request.Amount;
-        toAccount.Balance += request.Amount;
+        toAccount.Balance += convertedAmount;
 
         var auditLog = new AuditLog
         {
@@ -105,7 +147,7 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
             UserId = user.Id,
             Action = "Created",
             OldValue = "N/A",
-            NewValue = $"From Account: {tranfer.FromAccountId}, To Account: {tranfer.ToAccountId}, Amount: {tranfer.Amount}, Description: {tranfer.Description}",
+            NewValue = $"From Account: {tranfer.FromAccountId} (-{request.Amount} {fromAccount.Currency}), To Account: {tranfer.ToAccountId} (+{convertedAmount} {toAccount.Currency}), Rate: {exchangeRate:F6}, Description: {tranfer.Description}",
             Timestamp = DateTime.UtcNow
         };
 
@@ -114,7 +156,6 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
         try
         {
             await _context.SaveChangesAsync();
-
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -133,7 +174,6 @@ public class TransferService(UserManager<ApplicationUser> _userManager, AppDbCon
 
         return ServiceResult<CreateTransferResponse>.Ok(response);
     }
-
     public async Task<ServiceResult<List<Transfer>>> GetAllAsync(ClaimsPrincipal claimsPrincipal)
     {
         var user = await _userManager.GetUserAsync(claimsPrincipal);

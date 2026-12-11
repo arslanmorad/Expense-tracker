@@ -104,6 +104,7 @@ builder.Services.AddScoped<INotificationsService, NotificationsService>();
 builder.Services.AddScoped<ICsvFileUploadService, CsvFileUploadService>();
 builder.Services.AddScoped<IUsersService, UsersService>();
 builder.Services.AddScoped<ICategoriesService, CategoriesService>();
+builder.Services.AddScoped<ISubCategoriesService, SubCategoriesService>();
 builder.Services.AddScoped<IReportsService, ReportsService>();
 builder.Services.AddScoped<ITransactionsService, TransactionService>();
 builder.Services.AddScoped<ITransferService, TransferService>();

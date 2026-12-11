@@ -1,3 +1,3 @@
 
 
-public record UpdateBudgetResponse(int Id, int CategoryId, decimal MonthlyLimit, string Month, DateTime CreatedAt);
+public record UpdateBudgetResponse(int Id, int CategoryId, int? SubCategoryId, decimal MonthlyLimit, string Month, DateTime CreatedAt);

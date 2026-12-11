@@ -14,6 +14,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<Budget> Budgets => Set<Budget>();
     public DbSet<Category> Categories => Set<Category>();
+    public DbSet<SubCategory> SubCategories => Set<SubCategory>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<RecurringRule> RecurringRules => Set<RecurringRule>();
     public DbSet<Transaction> Transactions => Set<Transaction>();

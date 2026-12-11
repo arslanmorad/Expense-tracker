@@ -223,6 +223,9 @@ namespace MyApiProject.Migrations
                     b.Property<decimal>("MonthlyLimit")
                         .HasColumnType("numeric");
 
+                    b.Property<int?>("SubCategoryId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -232,6 +235,8 @@ namespace MyApiProject.Migrations
                     b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("SubCategoryId");
 
                     b.ToTable("Budgets");
                 });
@@ -640,6 +645,42 @@ namespace MyApiProject.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("SubCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("SubCategories");
+                });
+
             modelBuilder.Entity("Transaction", b =>
                 {
                     b.Property<int>("Id")
@@ -670,6 +711,9 @@ namespace MyApiProject.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("SubCategoryId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("TransferId")
                         .HasColumnType("integer");
 
@@ -686,6 +730,8 @@ namespace MyApiProject.Migrations
                     b.HasIndex("AccountId");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("SubCategoryId");
 
                     b.ToTable("Transactions");
                 });
@@ -759,7 +805,13 @@ namespace MyApiProject.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SubCategory", "SubCategory")
+                        .WithMany("Budgets")
+                        .HasForeignKey("SubCategoryId");
+
                     b.Navigation("Category");
+
+                    b.Navigation("SubCategory");
                 });
 
             modelBuilder.Entity("Category", b =>
@@ -846,6 +898,17 @@ namespace MyApiProject.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("SubCategory", b =>
+                {
+                    b.HasOne("Category", "Category")
+                        .WithMany("SubCategory")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("Transaction", b =>
                 {
                     b.HasOne("Account", "Account")
@@ -858,9 +921,15 @@ namespace MyApiProject.Migrations
                         .WithMany()
                         .HasForeignKey("CategoryId");
 
+                    b.HasOne("SubCategory", "SubCategory")
+                        .WithMany()
+                        .HasForeignKey("SubCategoryId");
+
                     b.Navigation("Account");
 
                     b.Navigation("Category");
+
+                    b.Navigation("SubCategory");
                 });
 
             modelBuilder.Entity("Transfer", b =>
@@ -905,6 +974,13 @@ namespace MyApiProject.Migrations
                 });
 
             modelBuilder.Entity("Category", b =>
+                {
+                    b.Navigation("Budgets");
+
+                    b.Navigation("SubCategory");
+                });
+
+            modelBuilder.Entity("SubCategory", b =>
                 {
                     b.Navigation("Budgets");
                 });

@@ -76,6 +76,7 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
         var categories = await _context.Categories
         .Where(c => c.UserId == user.Id && c.Type == "Income" && !c.IsDeleted)
         .Include(b => b.Budgets!.Where(b => !b.IsDeleted))
+        .Include (sb => sb.SubCategory!.Where(sb => !sb.IsDeleted))
         .ToListAsync();
 
         if (categories is null)
@@ -95,7 +96,9 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
 
         var categories = await _context.Categories
         .Where(c => c.UserId == user.Id && c.Type == "Expense" && !c.IsDeleted)
-        .Include(b => b.Budgets!.Where(b => !b.IsDeleted))
+        .Include(c => c.Budgets!.Where(b => !b.IsDeleted && b.SubCategoryId == null))
+        .Include(c => c.SubCategory!.Where(sb => !sb.IsDeleted))
+            .ThenInclude(sb => sb.Budgets!.Where(b => !b.IsDeleted))
         .ToListAsync();
 
         if (categories is null)
@@ -104,13 +107,12 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
         }
 
         return ServiceResult<List<Category>>.Ok(categories);
-
     }
         
     
     public async Task<ServiceResult<bool>> DeleteAsync(int categoryId, ClaimsPrincipal claimsPrincipal)
     {
-         var user = await _userManager.GetUserAsync(claimsPrincipal);
+        var user = await _userManager.GetUserAsync(claimsPrincipal);
         if (user is null)
         {
             return ServiceResult<bool>.Fail("User not found");
@@ -128,6 +130,12 @@ public class CategoriesService(AppDbContext _context, UserManager<ApplicationUse
         }
 
         category.IsDeleted = true;
+
+        var budgets = await _context.Budgets.Where(b => b.CategoryId == categoryId && !b.IsDeleted).ToListAsync();
+        foreach (var budget in budgets)
+        {
+            budget.IsDeleted = true;
+        }
 
         var auditLog = new AuditLog
         {

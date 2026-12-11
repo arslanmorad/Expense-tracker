@@ -17,7 +17,6 @@ public class CategoriesController(ICategoriesService _categoriesService) : Contr
     [HttpPost("createCategory")]
     public async Task<ActionResult> CreateCategoryAsync(CreateCategoryRequest request)
     {
-        
         var response = await _categoriesService.CreateAsync(request, User);
         if (!response.Success)
         {

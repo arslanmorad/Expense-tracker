@@ -20,6 +20,7 @@ public class BudgetService(AppDbContext _context, UserManager<ApplicationUser> _
         {
             UserId = user.Id,
             CategoryId = request.CategoryId,
+            SubCategoryId = request.SubCategoryId,
             MonthlyLimit = request.MonthlyLimit,
             Month = request.Month,
             CreatedAt = DateTime.UtcNow
@@ -34,7 +35,7 @@ public class BudgetService(AppDbContext _context, UserManager<ApplicationUser> _
             UserId = user.Id,
             Action = "Created",
             OldValue = "N/A",
-            NewValue = $"Monthly limit: {budget.MonthlyLimit}, Category: {budget.CategoryId}",
+            NewValue = $"Monthly limit: {budget.MonthlyLimit}, Category: {budget.CategoryId}, Sub-Category: {budget.SubCategoryId}",
             Timestamp = DateTime.UtcNow
         };
 
@@ -45,14 +46,13 @@ public class BudgetService(AppDbContext _context, UserManager<ApplicationUser> _
         var response = new CreateBudgetResponse(
             Id: budget.Id,
             CategoryId: budget.CategoryId,
+            SubCategoryId: budget.SubCategoryId,
             Month: budget.Month,
             MonthlyLimit: budget.MonthlyLimit,
             CreatedAt:  budget.CreatedAt
         );
 
-
-        return ServiceResult<CreateBudgetResponse>.Ok(response);
-        
+        return ServiceResult<CreateBudgetResponse>.Ok(response);   
     }
 
     public async Task<ServiceResult<List<Budget>>> GetAllAsync(ClaimsPrincipal claimsPrincipal)
@@ -73,9 +73,7 @@ public class BudgetService(AppDbContext _context, UserManager<ApplicationUser> _
             return ServiceResult<List<Budget>>.Fail("No budgets found");
         }
 
-
-        return ServiceResult<List<Budget>>.Ok(budgets);
-        
+        return ServiceResult<List<Budget>>.Ok(budgets);   
     }
     public async Task<ServiceResult<bool>> DeleteAsync(int budgetId, ClaimsPrincipal claimsPrincipal)
     {
@@ -104,7 +102,7 @@ public class BudgetService(AppDbContext _context, UserManager<ApplicationUser> _
             EntityId = budget.Id,
             UserId = user.Id,
             Action = "Deleted",
-            OldValue = $"Monthly limit: {budget.MonthlyLimit}, Category: {budget.CategoryId}",
+            OldValue = $"Monthly limit: {budget.MonthlyLimit}, Category: {budget.CategoryId}, Sub-Category: {budget.SubCategoryId}",
             NewValue = "N/A",
             Timestamp = DateTime.UtcNow
         };
@@ -136,10 +134,12 @@ public class BudgetService(AppDbContext _context, UserManager<ApplicationUser> _
         }
 
         var oldCategory = budget.CategoryId;
+        var oldSubCategory = budget.SubCategoryId;
         var oldMonthlyLimit = budget.MonthlyLimit;
 
         budget.Month = request.Month;
         budget.CategoryId = request.CategoryId;
+        budget.SubCategoryId = request.SubCategoryId;
         budget.MonthlyLimit = request.MonthlyLimit;
 
          var auditLog = new AuditLog
@@ -148,8 +148,8 @@ public class BudgetService(AppDbContext _context, UserManager<ApplicationUser> _
             EntityId = budget.Id,
             UserId = user.Id,
             Action = "Updated",
-            OldValue = $"Monthly limit: {oldMonthlyLimit}, Category: {oldCategory}",
-            NewValue = $"Monthly limit: {budget.MonthlyLimit}, Category: {budget.CategoryId}",
+            OldValue = $"Monthly limit: {oldMonthlyLimit}, Category: {oldCategory}, Sub-Category: {oldSubCategory}",
+            NewValue = $"Monthly limit: {budget.MonthlyLimit}, Category: {budget.CategoryId}, Sub-category: {budget.SubCategoryId}",
             Timestamp = DateTime.UtcNow
         };
 
@@ -161,11 +161,11 @@ public class BudgetService(AppDbContext _context, UserManager<ApplicationUser> _
             Id: budget.Id,
             MonthlyLimit: budget.MonthlyLimit,
             CategoryId: budget.CategoryId,
+            SubCategoryId: budget.SubCategoryId,
             Month: budget.Month,
             CreatedAt: budget.CreatedAt
         );
 
         return ServiceResult<UpdateBudgetResponse>.Ok(response);
-    
     }
 }

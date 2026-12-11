@@ -187,6 +187,26 @@ public class AccountService(AppDbContext _context, ICurrencyService _converter) 
 
         account.IsDeleted = true;
 
+        var autoPayments = await _context.RecurringRules.Where(r => r.AccountId == accountId && !r.IsDeleted).ToListAsync();
+        foreach (var autoPayment in autoPayments)
+        {
+            autoPayment.IsDeleted = true;
+            autoPayment.IsActive = false;
+        }
+
+        var transactions = await _context.Transactions.Where(t => t.AccountId == accountId && !t.IsDeleted).ToListAsync();
+        foreach (var transaction in transactions)
+        {
+            transaction.IsDeleted = true;
+        }
+
+        var transfers = await _context.Transfers
+        .Where(t => t.ToAccountId == accountId || t.FromAccountId == accountId && !t.IsDeleted).ToListAsync();
+        foreach (var transfer in transfers)
+        {
+            transfer.IsDeleted = true;
+        }
+
 
         var auditLog = new AuditLog
         {

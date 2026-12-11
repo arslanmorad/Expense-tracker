@@ -14,6 +14,10 @@ public class Transaction{
 
     [ForeignKey("CategoryId")]
     public Category? Category {get; set;}
+    public int? SubCategoryId {get; set;}
+    
+    [ForeignKey("SubCategoryId")]
+    public SubCategory? SubCategory {get; set;}
     public int? TransferId {get; set;}
     public string Type {get; set;} = string.Empty;
     public bool IsDeleted {get; set;}

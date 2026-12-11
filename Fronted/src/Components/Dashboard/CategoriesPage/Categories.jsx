@@ -1,32 +1,36 @@
-import { useNavigate } from "react-router-dom";
 import { API_ENDPOINTS } from "../../../Configration/Urls";
 import { useEffect, useState } from "react";
 import CreateCategoryPopup from "./CreateCategoryPopup";
 import EditCategoryPopup from "./EditCategoryPopup";
 import DeleteCategoryPopup from "./DeleteCategoryPopup";
 import ViewCategoryTransactionsPopup from "./ViewCategoryTransactionsPopup";
+import CreateSubCategoryPopup from "./CreateSubCategoryPopup";
+import UpdateSubCategoryPopup from "./UpdateSubCategoryPopup";
+import DeleteSubCategoryPopup from "./DeleteSubCategoryPopup";
+import ViewSubCategoryTransactionsPopup from "./ViewSubCategoryTransactionsPopup";
 
 export default function Categories() {
   const [incomeCategories, setIncomeCategories] = useState([]);
   const [expneseCategories, setExpenseCategories] = useState([]);
+  const [expneseSubCategories, setExpenseSubCategories] = useState([]);
+  const [incomeSubCategories, setIncomeSubCategories] = useState([]);
   const [isCreateCategoryOpen, setIsCreateCategoryOpen] = useState(false);
   const [isEditCategoryOpen, setIsEditCategoryOpen] = useState(false);
   const [isDeleteCategoryOpen, setIsDeleteCategoryOpen] = useState(false);
+  const [isCreateSubCategoryOpen, setIsCreateSubCategoryOpen] = useState(false);
+  const [isUpdateSubCategoryOpen, setIsUpdateSubCategoryOpen] = useState(false);
+  const [isDeleteSubCategoryOpen, setIsDeleteSubCategoryOpen] = useState(false);
   const [isViewCategoryTransactions, setIsViewCategoryTransactions] = useState(false);
+  const [isViewSubCategoryTransactions, setIsViewSubCategoryTransactions] = useState(false);
   const [allTransactions, setAllTransactions] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchAllIncomeCategories = async (e) => {
+  const fetchAllIncomeCategories = async () => {
     const token = localStorage.getItem("token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
+    if (!token) return;
 
     try {
       const response = await fetch(API_ENDPOINTS.getAllIncomeCategories, {
@@ -42,26 +46,24 @@ export default function Categories() {
 
       const data = await response.json();
 
-      const sortedCategories = data.sort(
-        (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+      const sortedIncomeCategories = data.sort(
+        (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
       );
-      setIncomeCategories(sortedCategories);
+
+      const sortedIncomeSubCategories = data
+        .flatMap((category) => category.subCategory || [])
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+      setIncomeCategories(sortedIncomeCategories);
+      setIncomeSubCategories(sortedIncomeSubCategories);
     } catch (error) {
-      setError(`Error fetching all income categories: ${error}`);
-    } finally {
-      setLoading(false);
+      setError(`Error fetching all income categories: ${error.message}`);
     }
   };
 
-   const fetchAllExpenseCategories = async (e) => {
+  const fetchAllExpenseCategories = async () => {
     const token = localStorage.getItem("token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
+    if (!token) return;
 
     try {
       const response = await fetch(API_ENDPOINTS.getAllExpenseCategories, {
@@ -77,33 +79,30 @@ export default function Categories() {
 
       const data = await response.json();
 
-      const sortedCategories = data.sort(
-        (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+      const sortedExpenseCategories = data.sort(
+        (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
       );
 
-      setExpenseCategories(sortedCategories);
+      const sortedExpenseSubCategories = data
+        .flatMap((category) => category.subCategory || [])
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
 
+      setExpenseCategories(sortedExpenseCategories);
+      setExpenseSubCategories(sortedExpenseSubCategories);
     } catch (error) {
-      setError(`Error fetching all expense categories: ${error}`);
-    } finally {
-      setLoading(false);
+      setError(`Error fetching all expense categories: ${error.message}`);
     }
   };
-
 
   const fetchAllCategoryTransactions = async () => {
     const token = localStorage.getItem("token");
     if (!token) {
-      setLoading(false);
       setError("User must be logged in");
       return;
     }
 
-    setLoading(true);
-    setError(null);
-
     try {
-      var response = await fetch(API_ENDPOINTS.getAllTransactions, {
+      const response = await fetch(API_ENDPOINTS.getAllTransactions, {
         headers: {
           Authorization: "Bearer " + token,
         },
@@ -116,13 +115,11 @@ export default function Categories() {
 
       const data = await response.json();
       const sortedTransactions = data.sort(
-        (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
       );
       setAllTransactions(sortedTransactions);
     } catch (error) {
-      setError("Error geting all the transactions");
-    } finally {
-      setLoading(false);
+      setError("Error getting all the transactions");
     }
   };
 
@@ -130,19 +127,20 @@ export default function Categories() {
     setLoading(true);
     setError(null);
 
-    await Promise.all(
-      [fetchAllIncomeCategories(),
+    await Promise.all([
+      fetchAllIncomeCategories(),
       fetchAllExpenseCategories(),
-      fetchAllCategoryTransactions()]);
+      fetchAllCategoryTransactions(),
+    ]);
 
     setLoading(false);
-  }
+  };
 
   useEffect(() => {
     loadPageData();
   }, []);
 
-  const handleEditCategoryPopup = (category) => {
+  const handleUpdateCategoryPopup = (category) => {
     setSelectedCategory(category);
     setIsEditCategoryOpen(true);
   };
@@ -157,11 +155,34 @@ export default function Categories() {
     setIsViewCategoryTransactions(true);
   };
 
+  const handleCreateSubCategoryPopup = (category) => {
+    setSelectedCategory(category);
+    setIsCreateSubCategoryOpen(true);
+  };
+
+  const handleUpdateSubCategoryPopup = (subCategory) => {
+    setSelectedSubCategory(subCategory);
+    setIsUpdateSubCategoryOpen(true);
+  };
+
+  const handleDeleteSubCategoryPopup = (subCategory) => {
+    setSelectedSubCategory(subCategory);
+    setIsDeleteSubCategoryOpen(true);
+  };
+
+  const handleViewSubCategoryTransactionsPopup = (subCategory) => {
+    setSelectedSubCategory(subCategory);
+    setIsViewSubCategoryTransactions(true);
+  };
+
   return (
     <div>
-      <h2 className="budgets-title">Categories: </h2>
+      <h2 className="budgets-title">Categories:</h2>
+
+      {error && <div className="create-acc-error">{error}</div>}
 
       <button
+        type="button"
         className="create-budget"
         onClick={() => setIsCreateCategoryOpen(true)}
       >
@@ -169,126 +190,291 @@ export default function Categories() {
       </button>
 
       <div className="categories-columns">
-          <div className="viewIncome-categories">
-        <h3>Income Categories</h3>
-        {loading ? (
-          <p className="notMade">Loading...</p>
-        ) : incomeCategories.length === 0 ? (
-          <p className="notMade">No income categories yet</p>
-        ) : (
-          incomeCategories.map((category) => (
-            <div className="categories-map" key={category.id}>
-              <input
-                type="text"
-                value={`${category.name} ${category.icon} ${category.type}`}
-                readOnly
-              />
-              <button
-                className="view-transactions"
-                onClick={() => handleViewCategoryTransactionsPopup(category)}
-              >
-                View transactions
-              </button>
-              <button
-                className="edit-budget"
-                onClick={() => handleEditCategoryPopup(category)}
-              >
-                Edit category
-              </button>
-              <button
-                className="delete-budget"
-                onClick={() => handleDeleteCategoryPopup(category)}
-              >
-                Delete category
-              </button>
-            </div>
-          ))
-        )}
-      </div>
+        {/* 1. Income Categories Column */}
+        <div className="viewIncome-categories">
+          <h3>Income Categories</h3>
+          {loading ? (
+            <p className="notMade">Loading...</p>
+          ) : incomeCategories.length === 0 ? (
+            <p className="notMade">No income categories yet</p>
+          ) : (
+            incomeCategories.map((category) => {
+              const catIncomeSubs = incomeSubCategories.filter(
+                (sc) => sc.categoryId === category.id
+              );
 
-        <div className="viewExpense-categories">
-        <h3>Expense Categories</h3>
-        {loading ? (
-          <p className="notMade">Loading...</p>
-        ) : expneseCategories.length === 0 ? (
-          <p className="notMade">No expense categories yet</p>
-        ) : (
-          expneseCategories.map((category) => (
-            <div className="categories-map" key={category.id}>
-              <input
-                type="text"
-                value={`${category.name} ${category.icon}`}
-                readOnly
-              />
-              <button
-                className="view-transactions"
-                onClick={() => handleViewCategoryTransactionsPopup(category)}
-              >
-                View transactions
-              </button>
-              <button
-                className="edit-budget"
-                onClick={() => handleEditCategoryPopup(category)}
-              >
-                Edit category
-              </button>
-              <button
-                className="delete-budget"
-                onClick={() => handleDeleteCategoryPopup(category)}
-              >
-                Delete category
-              </button>
-            </div>
-          ))
-        )}
+              return (
+                <div className="categories-map" key={category.id}>
+                  <input
+                    type="text"
+                    value={`${category.name} ${category.icon}`}
+                    readOnly
+                  />
+
+                  <button
+                    type="button"
+                    className="view-transactions"
+                    onClick={() => handleViewCategoryTransactionsPopup(category)}
+                  >
+                    View transactions
+                  </button>
+                  <button
+                    type="button"
+                    className="create-subCategory"
+                    onClick={() => handleCreateSubCategoryPopup(category)}
+                  >
+                    Create sub-category
+                  </button>
+                  <button
+                    type="button"
+                    className="edit-budget"
+                    onClick={() => handleUpdateCategoryPopup(category)}
+                  >
+                    Edit category
+                  </button>
+                  <button
+                    type="button"
+                    className="delete-budget"
+                    onClick={() => handleDeleteCategoryPopup(category)}
+                  >
+                    Delete category
+                  </button>
+
+                  {catIncomeSubs.length > 0 && (
+                    <div className="category-subCategories-list">
+                      {catIncomeSubs.map((subCategory) => (
+                        <div
+                          className="category-subCategory-item"
+                          key={subCategory.id}
+                        >
+                          <input
+                            type="text"
+                            value={`${subCategory.name} ${subCategory.icon}`}
+                            readOnly
+                          />
+
+                          <div className="subCategory-actions">
+                            <button
+                              type="button"
+                              className="view-transactions"
+                              onClick={() =>
+                                handleViewSubCategoryTransactionsPopup(subCategory)
+                              }
+                            >
+                              View transactions
+                            </button>
+                            <button
+                              type="button"
+                              className="edit-budget"
+                              onClick={() =>
+                                handleUpdateSubCategoryPopup(subCategory)
+                              }
+                            >
+                              Edit sub-category
+                            </button>
+                            <button
+                              type="button"
+                              className="delete-budget"
+                              onClick={() =>
+                                handleDeleteSubCategoryPopup(subCategory)
+                              }
+                            >
+                              Delete sub-category
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
 
+        {/* 2. Expense Categories Column */}
+        <div className="viewExpense-categories">
+          <h3>Expense Categories</h3>
+          {loading ? (
+            <p className="notMade">Loading...</p>
+          ) : expneseCategories.length === 0 ? (
+            <p className="notMade">No expense categories yet</p>
+          ) : (
+            expneseCategories.map((category) => {
+              const catExpenseSubs = expneseSubCategories.filter(
+                (sc) => sc.categoryId === category.id
+              );
 
-     </div>
-    
-        {isCreateCategoryOpen && (
-          <CreateCategoryPopup
-            onClose={() => {
-              setIsCreateCategoryOpen(false);
-              fetchAllIncomeCategories();
-              fetchAllExpenseCategories();
-            }}
-          />
-        )}
+              return (
+                <div className="categories-map" key={category.id}>
+                  <input
+                    type="text"
+                    value={`${category.name} ${category.icon}`}
+                    readOnly
+                  />
 
-        {isEditCategoryOpen && (
-          <EditCategoryPopup
-            category={selectedCategory}
-            onClose={() => {
-              setIsEditCategoryOpen(false);
-              fetchAllIncomeCategories();
-              fetchAllExpenseCategories();
-            }}
-          />
-        )}
+                  <button
+                    type="button"
+                    className="view-transactions"
+                    onClick={() => handleViewCategoryTransactionsPopup(category)}
+                  >
+                    View transactions
+                  </button>
+                  <button
+                    type="button"
+                    className="create-subCategory"
+                    onClick={() => handleCreateSubCategoryPopup(category)}
+                  >
+                    Create sub-category
+                  </button>
+                  <button
+                    type="button"
+                    className="edit-budget"
+                    onClick={() => handleUpdateCategoryPopup(category)}
+                  >
+                    Edit category
+                  </button>
+                  <button
+                    type="button"
+                    className="delete-budget"
+                    onClick={() => handleDeleteCategoryPopup(category)}
+                  >
+                    Delete category
+                  </button>
 
-        {isDeleteCategoryOpen && (
-          <DeleteCategoryPopup
-            category={selectedCategory}
-            onClose={() => {
-              setIsDeleteCategoryOpen(false);
-              fetchAllIncomeCategories();
-              fetchAllExpenseCategories();
-            }}
-          />
-        )}
+                  {catExpenseSubs.length > 0 && (
+                    <div className="category-subCategories-list">
+                      {catExpenseSubs.map((subCategory) => (
+                        <div
+                          className="category-subCategory-item"
+                          key={subCategory.id}
+                        >
+                          <input
+                            type="text"
+                            value={`${subCategory.name} ${subCategory.icon}`}
+                            readOnly
+                          />
 
-        {isViewCategoryTransactions && (
-          <ViewCategoryTransactionsPopup
-            allTransactions={allTransactions}
-            category={selectedCategory}
-            onClose={() => {
-              setIsViewCategoryTransactions(false);
-              fetchAllIncomeCategories();
-              fetchAllExpenseCategories();
-            }}
-          />
-        )}
+                          <div className="subCategory-actions">
+                            <button
+                              type="button"
+                              className="view-transactions"
+                              onClick={() =>
+                                handleViewSubCategoryTransactionsPopup(subCategory)
+                              }
+                            >
+                              View transactions
+                            </button>
+                            <button
+                              type="button"
+                              className="edit-budget"
+                              onClick={() =>
+                                handleUpdateSubCategoryPopup(subCategory)
+                              }
+                            >
+                              Edit sub-category
+                            </button>
+                            <button
+                              type="button"
+                              className="delete-budget"
+                              onClick={() =>
+                                handleDeleteSubCategoryPopup(subCategory)
+                              }
+                            >
+                              Delete sub-category
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {isCreateCategoryOpen && (
+        <CreateCategoryPopup
+          onClose={() => {
+            setIsCreateCategoryOpen(false);
+            loadPageData();
+          }}
+        />
+      )}
+
+      {isEditCategoryOpen && (
+        <EditCategoryPopup
+          category={selectedCategory}
+          onClose={() => {
+            setIsEditCategoryOpen(false);
+            loadPageData();
+          }}
+        />
+      )}
+
+      {isDeleteCategoryOpen && (
+        <DeleteCategoryPopup
+          category={selectedCategory}
+          onClose={() => {
+            setIsDeleteCategoryOpen(false);
+            loadPageData();
+          }}
+        />
+      )}
+
+      {isViewCategoryTransactions && (
+        <ViewCategoryTransactionsPopup
+          allTransactions={allTransactions}
+          category={selectedCategory}
+          onClose={() => {
+            setIsViewCategoryTransactions(false);
+            loadPageData();
+          }}
+        />
+      )}
+
+      {isCreateSubCategoryOpen && (
+        <CreateSubCategoryPopup
+          category={selectedCategory}
+          onClose={() => {
+            setIsCreateSubCategoryOpen(false);
+            loadPageData();
+          }}
+        />
+      )}
+
+      {isUpdateSubCategoryOpen && (
+        <UpdateSubCategoryPopup
+          subCategory={selectedSubCategory}
+          onClose={() => {
+            setIsUpdateSubCategoryOpen(false);
+            loadPageData();
+          }}
+        />
+      )}
+
+      {isDeleteSubCategoryOpen && (
+        <DeleteSubCategoryPopup
+          subCategory={selectedSubCategory}
+          onClose={() => {
+            setIsDeleteSubCategoryOpen(false);
+            loadPageData();
+          }}
+        />
+      )}
+
+      {isViewSubCategoryTransactions && (
+        <ViewSubCategoryTransactionsPopup
+          allTransactions={allTransactions}
+          subCategory={selectedSubCategory}
+          onClose={() => {
+            setIsViewSubCategoryTransactions(false);
+            loadPageData();
+          }}
+        />
+      )}
     </div>
   );
 }

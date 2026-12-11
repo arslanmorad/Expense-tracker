@@ -54,7 +54,7 @@
 
 
 .markAll {
-    background:#10B981 ;
+    background:#10B981;
     color: white;
 }
 
@@ -253,6 +253,42 @@
     line-height: 1.5;
 }
 
+.dialog-btn-yes-read {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 32px;
+    background:#10B981;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow:  0 6px 12px rgba(0, 0, 0, 0.3);
+
+    width: 100%;
+    font-family: inherit;
+}
+
+.dialog-btn-yes-read:hover {
+    transform: translateY(-2px);
+    box-shadow:  0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+.dialog-btn-yes-read:active {
+    transform: translateY(0);
+}
+
+.dialog-btn-yes-read:disabled {
+    background: #D1D5DB;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+
 .dialog-btn-yes {
     display: inline-flex;
     align-items: center;
@@ -281,6 +317,42 @@
 }
 
 .dialog-btn-yes:disabled {
+    background: #D1D5DB;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+
+
+.dialog-btn-yes-unread {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 32px;
+    background: #F59E0B;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow:  0 6px 12px rgba(0, 0, 0, 0.3);
+    width: 100%;
+    font-family: inherit;
+}
+
+.dialog-btn-yes-unread:hover {
+    transform: translateY(-2px);
+    box-shadow:  0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+.dialog-btn-yes-unread:active {
+    transform: translateY(0);
+}
+
+.dialog-btn-yes-unread:disabled {
     background: #D1D5DB;
     cursor: not-allowed;
     transform: none;

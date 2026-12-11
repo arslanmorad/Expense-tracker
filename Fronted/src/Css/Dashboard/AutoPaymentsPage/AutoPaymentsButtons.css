@@ -1,14 +1,16 @@
-
 .autoPayment-dialog {
     border: none;
     border-radius: 20px;
-    padding: 32px;
-    max-width: 480px;
-    width: 90%;
+    padding: 28px 34px;
+    max-width: 580px;
+    width: 94%;
+    max-height: 90vh;
+    overflow-y: auto;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
     animation: slideUp 0.3s ease;
     background: white;
     margin: auto;
+    box-sizing: border-box;
 }
 
 .autoPayment-dialog::backdrop {
@@ -19,25 +21,28 @@
 .autoPayment-dialog::before {
     content: 'Create Auto Payment';
     display: block;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 700;
     color: #111827;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
     padding-bottom: 12px;
     border-bottom: 2px solid #F3F4F6;
-    padding-right: 40px;
+    padding-right: 36px;
 }
 
 .editAutoPayment-dialog {
     border: none;
     border-radius: 20px;
-    padding: 32px;
-    max-width: 480px;
-    width: 90%;
+    padding: 28px 34px;
+    max-width: 580px;
+    width: 94%;
+    max-height: 90vh;
+    overflow-y: auto;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
     animation: slideUp 0.3s ease;
     background: white;
     margin: auto;
+    box-sizing: border-box;
 }
 
 .editAutoPayment-dialog::backdrop {
@@ -48,15 +53,14 @@
 .editAutoPayment-dialog::before {
     content: 'Edit Auto Payment';
     display: block;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 700;
     color: #111827;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
     padding-bottom: 12px;
     border-bottom: 2px solid #F3F4F6;
-    padding-right: 40px;
+    padding-right: 36px;
 }
-
 
 .deleteAutoPayment-dialog {
     border: none;
@@ -85,12 +89,11 @@
     line-height: 1;
 }
 
-
 .closeAutoPayment,
 .close-autoPayment {
     position: absolute;
-    top: 16px;
-    right: 20px;
+    top: 18px;
+    right: 22px;
     background: transparent;
     border: none;
     font-size: 22px;
@@ -109,22 +112,26 @@
     color: #EF4444;
 }
 
-
-
 .autoPayment-dialog form,
 .editAutoPayment-dialog form {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
 }
 
 .autoPayment-dialog label,
 .editAutoPayment-dialog label {
     display: block;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     color: #6B7280;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -134,10 +141,10 @@
 .editAutoPayment-dialog input,
 .editAutoPayment-dialog select {
     width: 100%;
-    padding: 12px 16px;
+    padding: 11px 14px;
     border: 2px solid #E5E7EB;
     border-radius: 10px;
-    font-size: 14px;
+    font-size: 15px;
     color: #111827;
     background: #FAFAFA;
     transition: all 0.2s ease;
@@ -155,49 +162,52 @@
     box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
 }
 
-
 .amountInput {
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 600;
 }
 
-
-
-  
 .create-autoPayment,
-.edit-autoPayment {
+.edit-autoPayment,
+.autoPayment-dialog .transaction-create-button,
+.editAutoPayment-dialog .transaction-create-button {
     margin-top: 8px;
-    padding: 14px 28px;
+    padding: 13px 24px;
     background: #4F46E5;
     color: white;
     border: none;
     border-radius: 10px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
-    display: flex;          
+    display: flex;
     justify-content: center;
-    align-items: center;      
-    width: 100%;           
-    box-sizing: border-box;   
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
 }
 
-
 .create-autoPayment:hover,
-.edit-autoPayment:hover {
+.edit-autoPayment:hover,
+.autoPayment-dialog .transaction-create-button:hover,
+.editAutoPayment-dialog .transaction-create-button:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
 }
 
 .create-autoPayment:active,
-.edit-autoPayment:active {
+.edit-autoPayment:active,
+.autoPayment-dialog .transaction-create-button:active,
+.editAutoPayment-dialog .transaction-create-button:active {
     transform: translateY(0);
 }
 
 .create-autoPayment:disabled,
-.edit-autoPayment:disabled {
+.edit-autoPayment:disabled,
+.autoPayment-dialog .transaction-create-button:disabled,
+.editAutoPayment-dialog .transaction-create-button:disabled {
     background: #D1D5DB;
     cursor: not-allowed;
     transform: none;
@@ -246,13 +256,7 @@
     box-shadow: none;
 }
 
-
-.autoPayment-error{
-    position: absolute;
-    top: 70px;
-    left: 37px;
-    right: 35px;
-
+.autoPayment-error {
     background: #fee2e2;
     color: #ef4444;
     padding: 10px 14px;
@@ -260,4 +264,5 @@
     text-align: center;
     font-size: 0.9rem;
     border: 1px solid #fecaca;
+    margin-bottom: 12px;
 }

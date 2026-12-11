@@ -56,7 +56,7 @@ export default function DeleteCategoryPopup({category, onClose}){
     <dialog className="delete-dialog" ref={dialogRef}>
       <button className="create-close-btn" onClick={() => onClose()}>✕</button>
 
-        <p className="delete-text">Are you sure you want to delete this transaction?</p>
+        <p className="delete-text">Are you sure you want to delete this category?</p>
       <button className="delete-yes" onClick={() => handleDeleteCategory()}>Yes</button>
     </dialog>
   );

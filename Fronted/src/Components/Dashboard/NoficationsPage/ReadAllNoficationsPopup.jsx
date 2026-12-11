@@ -58,9 +58,9 @@ export default function ReadAllNoficationPopup({onClose}){
 
     return(
     <dialog ref={dialogRef}>
-        <p>Are you sure you want to mark all as read?</p>
-      <button onClick={() => handleReadAllNotifications()}>Yes</button>
-      <button onClick={() => onClose()}>Close</button>
+        <p className="dialog-text">Are you sure you want to mark all as read?</p>
+      <button className="dialog-btn-yes-read" onClick={() => handleReadAllNotifications()}>Yes</button>
+      <button className="dialog-btn-no" onClick={() => onClose()}>✕</button>
     </dialog>
   );
     

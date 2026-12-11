@@ -55,10 +55,10 @@ export default function DeleteNoficationPopup({nofication, onClose}){
     }
 
     return(
-    <dialog ref={dialogRef}>
-        <p>Are you sure you want to delete this transaction?</p>
-      <button onClick={() => handleDeleteNofication()}>Yes</button>
-      <button onClick={() => onClose()}>Close</button>
+    <dialog className="nofications-dialog" ref={dialogRef}>
+        <p className="dialog-text">Are you sure you want to delete this notification?</p>
+      <button className="dialog-btn-yes" onClick={() => handleDeleteNofication()}>Yes</button>
+      <button className="dialog-btn-no" onClick={() => onClose()}>✕</button>
     </dialog>
   );
     

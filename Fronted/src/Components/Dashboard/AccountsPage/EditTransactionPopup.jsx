@@ -1,131 +1,206 @@
 import { useEffect, useRef, useState } from "react";
 import { API_ENDPOINTS } from "../../../Configration/Urls";
+import "/src/Css/Dashboard/AccountPage/CreateTransactionPopup.css";
 
-
-export default function EditTransactionPopup({transaction, categories , account, onClose}){
+export default function EditTransactionPopup({ transaction, categories = [], account, onClose }) {
     const dialogRef = useRef(null);
-    const [Amount, setAmount] = useState(transaction.amount);
-    const [type, setType] = useState(transaction.type);
-    const [description, setDescription] = useState(transaction.description);
-    const [categoryId, setCategoryId] = useState(transaction.categoryId);
+    const [amount, setAmount] = useState(transaction?.amount || 0);
+    const [type, setType] = useState(transaction?.type || "Income");
+    const [description, setDescription] = useState(transaction?.description || "");
+    const [date, setDate] = useState(
+        transaction?.date
+            ? transaction.date.split("T")[0]
+            : transaction?.createdAt
+            ? transaction.createdAt.split("T")[0]
+            : new Date().toISOString().split("T")[0]
+    );
+    const [categoryId, setCategoryId] = useState(transaction?.categoryId || 0);
+    const [subCategoryId, setSubCategoryId] = useState(transaction?.subCategoryId || 0);
     const [allCategories, setAllCategories] = useState(categories);
     const [loading, setLoading] = useState(false);
-    const [loadingCategory, setLoadingCategory] = useState(false);
     const [error, setError] = useState(null);
 
     useEffect(() => {
         dialogRef.current.showModal();
+        if (!categories || categories.length === 0) {
+            fetchAllCategories();
+        }
+    }, []);
 
-    }, [])
+    useEffect(() => {
+        if (categories && categories.length > 0) {
+            setAllCategories(categories);
+        }
+    }, [categories]);
 
+    const fetchAllCategories = async () => {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+            const [incomeRes, expenseRes] = await Promise.all([
+                fetch(API_ENDPOINTS.getAllIncomeCategories, {
+                    headers: { Authorization: "Bearer " + token },
+                }),
+                fetch(API_ENDPOINTS.getAllExpenseCategories, {
+                    headers: { Authorization: "Bearer " + token },
+                }),
+            ]);
+
+            if (!incomeRes.ok || !expenseRes.ok) {
+                throw new Error("Failed to fetch categories");
+            }
+
+            const [incomeData, expenseData] = await Promise.all([
+                incomeRes.json(),
+                expenseRes.json(),
+            ]);
+
+            setAllCategories([...incomeData, ...expenseData]);
+        } catch (error) {
+            setError(`Error fetching all categories: ${error.message}`);
+        }
+    };
+
+    const filteredCategories = allCategories.filter((c) => c.type === type);
+    const selectedCategory = filteredCategories.find((c) => c.id === categoryId);
+    const availableSubCategories = selectedCategory?.subCategory || [];
 
     const handleEditTransaction = async (e) => {
         e.preventDefault();
 
         const token = localStorage.getItem("token");
-        if (!token){
-            setLoading(false);
+        if (!token) {
             setError("User must be logged in");
+            return;
+        }
+
+        if (amount <= 0 || !type || !description || !categoryId) {
+            setError("Fill the missing requirements");
             return;
         }
 
         setError(null);
 
-        if (!Amount || !type || !description || !categoryId){
-            setError("Fill the missing requirements");
-            return;
-        }
-
-        const editTransaction = {
-            Amount: Amount,
+        const updatedTransaction = {
+            Id: transaction.id,
+            AccountId: account?.id ?? transaction.accountId,
+            Amount: amount,
             Type: type,
-            Description: description,  
-            CategoryId: categoryId
+            Description: description,
+            CategoryId: categoryId,
+            SubCategoryId: subCategoryId > 0 ? subCategoryId : null,
+            Date: new Date(date).toISOString(),
         };
 
-        
         setLoading(true);
 
-
-        try{
-            var response = await fetch(API_ENDPOINTS.updateTransaction(transaction.id),{
+        try {
+            const response = await fetch(API_ENDPOINTS.updateTransaction(transaction.id), {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
-                    "Authorization": "Bearer " + token
+                    "Authorization": "Bearer " + token,
                 },
-                body: JSON.stringify(editTransaction)
+                body: JSON.stringify(updatedTransaction),
             });
 
-            if (!response.ok){
-                
-                setError("Failed to edit transaction");
-                throw new Error("Failed to edit transaction");
+            if (!response.ok) {
+                const errorTxt = await response.text();
+                setError(errorTxt || "Failed to update transaction");
+                throw new Error(errorTxt || "Failed to update transaction");
             }
 
-            const data = await response.json();
-            
-
-            
             onClose();
-
-
-        } catch(error){
-            setError("Error editing transaction");
-            
-
-        } finally{
+        } catch (error) {
+            setError(error.message || "Error updating transaction");
+        } finally {
             setLoading(false);
         }
+    };
 
-    }
+    return (
+        <dialog className="transaction-dialog edit-transaction-dialog" ref={dialogRef}>
+            <button type="button" className="transaction-close-button" onClick={() => onClose()}>
+                ✕
+            </button>
 
-    
+            <form onSubmit={handleEditTransaction}>
+                {error && <div className="transaction-error">{error}</div>}
 
-    return(
-    <dialog ref={dialogRef}>
+                <div className="form-row">
+                    <div>
+                        <label className="type">Type</label>
+                        <select
+                            value={type}
+                            onChange={(e) => {
+                                setType(e.target.value);
+                                setCategoryId(0);
+                                setSubCategoryId(0);
+                            }}
+                        >
+                            <option value="Income">Income</option>
+                            <option value="Expense">Expense</option>
+                        </select>
+                    </div>
 
-      <button className="create-close-btn" onClick={() => onClose()}>✕</button>
+                    <div>
+                        <label className="amount">Amount</label>
+                        <input
+                            autoFocus
+                            className="amount-input"
+                            type="number"
+                            value={amount}
+                            onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
+                        />
+                    </div>
+                </div>
 
-        {error && <div className="create-acc-error">{error}</div>}
+                <label className="description">Description</label>
+                <input
+                    className="description-input"
+                    type="text"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                />
 
-      <form onSubmit={handleEditTransaction}>
-        <label>Amount</label>
-        <input
-          autoFocus
-          type="text"
-          value={Amount}
-          onChange={(a) => setAmount(a.target.value)}
-        />
-
-        <label>Type</label>
-        <input
-          autoFocus
-          type="text"
-          value={type}
-          onChange={(t) => setType(t.target.value)}
-        />
-
-        <label>Description</label>
-        <input
-          autoFocus
-          type="text"
-          value={description}
-          onChange={(d) => setDescription(d.target.value)}
-        />
-
-         <label>Category</label>
-                <select value={categoryId} onChange={(c) => setCategoryId(parseInt(c.target.value))}>
-                    <option value="">Select a category</option> 
-                    {categories.map((category) => (
-                        <option value={category.id} key={category.id}>{`${category.name} ${category.icon}`}</option>
-                    ))}     
+                <label className="category">Category</label>
+                <select
+                    value={categoryId}
+                    onChange={(e) => {
+                        setCategoryId(parseInt(e.target.value) || 0);
+                        setSubCategoryId(0);
+                    }}
+                >
+                    <option value={0}>Select a category</option>
+                    {filteredCategories.map((category) => (
+                        <option value={category.id} key={category.id}>
+                            {`${category.name} ${category.icon}`}
+                        </option>
+                    ))}
                 </select>
 
-        <button className="edit-form-button" type="submit">{loading ? "Edting..." : "Edit"}</button>
-      </form>
+                {categoryId > 0 && availableSubCategories.length > 0 && (
+                    <div>
+                        <label className="category">Sub-Category (Optional)</label>
+                        <select
+                            value={subCategoryId}
+                            onChange={(e) => setSubCategoryId(parseInt(e.target.value) || 0)}
+                        >
+                            <option value={0}>None (Parent category only)</option>
+                            {availableSubCategories.map((subCategory) => (
+                                <option value={subCategory.id} key={subCategory.id}>
+                                    {`${subCategory.name} ${subCategory.icon}`}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
 
-    </dialog>
-  );
-    
+                <button className="transaction-create-button" type="submit">
+                    {loading ? "Saving..." : "Save Changes"}
+                </button>
+            </form>
+        </dialog>
+    );
 }

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { API_ENDPOINTS } from "../../../Configration/Urls";
 import CreateAutoPaymentPopup from "./CreateAutoPaymentPopup";
 import DeleteAutoPaymentPopup from "./DeleteAutoPaymentPopup";
@@ -7,7 +6,6 @@ import EditAutoPaymentPopup from "./EditAutoPaymentPopup";
 import "/src/Css/Dashboard/AutoPaymentsPage/AutoPayments.css";
 
 export default function AutoPayments() {
-  const navigate = useNavigate();
   const [allAutoPayments, setAllAutoPayments] = useState([]);
   const [selectedAutoPayment, setSelectedAutoPayment] = useState(null);
   const [isCreateAutoPaymentPopup, setIsCreateAutoPaymentPopup] = useState(false);
@@ -56,37 +54,36 @@ export default function AutoPayments() {
     }
   };
 
-  const fetchAllCategories = async (e) => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+   const fetchAllCategories = async () => {
+        const token = localStorage.getItem("token");
+        if (!token) return;
 
-    setLoading(true);
-    setError(null);
+        try {
+            const [incomeRes, expenseRes] = await Promise.all([
+                fetch(API_ENDPOINTS.getAllIncomeCategories, {
+                    headers: { Authorization: "Bearer " + token },
+                }),
+                fetch(API_ENDPOINTS.getAllExpenseCategories, {
+                    headers: { Authorization: "Bearer " + token },
+                }),
+            ]);
 
-    try {
-      const response = await fetch(API_ENDPOINTS.getAllCategories, {
-        headers: {
-          Authorization: "Bearer " + token,
-        },
-      });
+            if (!incomeRes.ok || !expenseRes.ok) {
+                throw new Error("Failed to fetch categories");
+            }
 
-      if (!response.ok) {
-        setError("Failed to fetch all categories");
-        throw new Error("Failed to fetch all categories");
-      }
+            const [incomeData, expenseData] = await Promise.all([
+                incomeRes.json(),
+                expenseRes.json(),
+            ]);
 
-      const data = await response.json();
-
-      setAllCategories(data);
-    } catch (error) {
-      setError("Error fetching all categories");
-    } finally {
-      setLoading(false);
-    }
-  };
+            setAllCategories([...incomeData, ...expenseData]);
+            
+        } catch (error) {
+            setError(`Error fetching all categories: ${error.message}`);
+        }
+    };
+    
 
   const fetchAllAccounts = async (e) => {
     const token = localStorage.getItem("token");
@@ -123,21 +120,13 @@ export default function AutoPayments() {
   const loadPageData = async () => {
     setLoading(true);
     setError(null);
-    await Promise.all([fetchAllAutoPayments(), fetchAllCategories(), fetchAllAccounts]);
+    await Promise.all([fetchAllAutoPayments(), fetchAllCategories(), fetchAllAccounts()]);
     setLoading(false);
   }
 
   useEffect(() => {
     loadPageData();
   }, []);
-
-  function navigateLogout(e) {
-    e.preventDefault();
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-    window.location.href = "/Login";
-  }
 
   const handleCreateAutoPaymentPopup = () => {
     setIsCreateAutoPaymentPopup(true);
@@ -232,7 +221,7 @@ export default function AutoPayments() {
 
       {isDeleteAutoPaymentPopup && (
         <DeleteAutoPaymentPopup
-          autoPayment={selectedAutoPayment}
+          autoPayment={selectedAutoPayment.id}
           onClose={() => {
             setIsDeleteAutoPaymentPopup(false);
             fetchAllAutoPayments();

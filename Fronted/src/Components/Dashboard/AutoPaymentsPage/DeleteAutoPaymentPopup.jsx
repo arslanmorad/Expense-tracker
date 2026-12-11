@@ -37,18 +37,16 @@ export default function DeleteAutoPaymentPopup({autoPayment, onClose}){
             });
 
             if (!response.ok){
-                
-                setError("Failed to delete auto payment");
-                throw new Error("Failed to delete auto payment");
+                const errorText = await response.text();
+                throw new Error(errorText || "Failed to delete auto payment");
             }
 
             onClose();
 
 
         } catch(error){
-            setError("Error deleting auto payment");
+            setError(error.message || "Error deleting auto payment");
             
-
         } finally{
             setLoading(false);
         }

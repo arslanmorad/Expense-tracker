@@ -131,7 +131,7 @@ export default function Navbar({ currency, setCurrency, setCurrencySymbol }) {
         Reports
       </button>
       <button className="header-btn" onClick={navigateNofications}>
-        Nofications
+        Notifications
       </button>
       <button className="header-btn" onClick={navigateProfile}>
         Profile

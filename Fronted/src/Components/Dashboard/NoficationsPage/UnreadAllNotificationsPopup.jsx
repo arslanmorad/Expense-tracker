@@ -58,9 +58,9 @@ export default function UnreadAllNoficationPopup({onClose}){
 
     return(
     <dialog ref={dialogRef}>
-        <p>Are you sure you want to mark all as unread?</p>
-      <button onClick={() => handleUnreadAllNotifications()}>Yes</button>
-      <button onClick={() => onClose()}>Close</button>
+        <p className="dialog-text">Are you sure you want to mark all as unread?</p>
+      <button className="dialog-btn-yes-unread" onClick={() => handleUnreadAllNotifications()}>Yes</button>
+      <button className="dialog-btn-no" onClick={() => onClose()}>✕</button>
     </dialog>
   );
     

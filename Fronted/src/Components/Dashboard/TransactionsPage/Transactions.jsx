@@ -1,6 +1,6 @@
 import {useLocation, useNavigate } from "react-router-dom";
 import { API_ENDPOINTS } from "../../../Configration/Urls";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import EditTransactionPopup from "./EditTransactionPopup";
 import DeleteTransactionPopup from "./DeleteTransactionPopup";
 import CreateTransactionPopup from "./CreateTransactionPopup";
@@ -63,47 +63,36 @@ export default function Transactions() {
     }
   };
 
-   const fetchAllCategories = async (e) => {
-            
-            const token = localStorage.getItem("token");
-            if (!token){
-              
-              setLoading(false);
-              return;
-            }
-      
-          setLoadingCategory(true);
-          setError(null);
-      
-          
-      
-          try{
-            
-            const response = await fetch(API_ENDPOINTS.getAllCategories,{
-              headers: {
-                Authorization: "Bearer " + token, 
-              },
-            });
-      
-            if (!response.ok){
-              
-              setError("Failed to fetch all categories");
-              throw new Error("Failed to fetch all categories");
-            }
-      
-            const data = await response.json();
-            
-            setCategories(data);
-      
-          } catch(error){
-            
-            setError("Error fetching all categories");
-      
-          } finally{
-           setLoadingCategory(false);
-          }
-        }
+   
+  const fetchAllCategories = async () => {
+        const token = localStorage.getItem("token");
+        if (!token) return;
 
+        try {
+            const [incomeRes, expenseRes] = await Promise.all([
+                fetch(API_ENDPOINTS.getAllIncomeCategories, {
+                    headers: { Authorization: "Bearer " + token },
+                }),
+                fetch(API_ENDPOINTS.getAllExpenseCategories, {
+                    headers: { Authorization: "Bearer " + token },
+                }),
+            ]);
+
+            if (!incomeRes.ok || !expenseRes.ok) {
+                throw new Error("Failed to fetch categories");
+            }
+
+            const [incomeData, expenseData] = await Promise.all([
+                incomeRes.json(),
+                expenseRes.json(),
+            ]);
+
+            setCategories([...incomeData, ...expenseData]);
+            
+        } catch (error) {
+            setError(`Error fetching all categories: ${error.message}`);
+        }
+    };
          const fetchAllAccounts = async (e) => {
             
             const token = localStorage.getItem("token");

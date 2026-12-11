@@ -11,8 +11,9 @@ export default function CreateAutoPaymentPopup({ onClose }) {
     new Date().toISOString().split("T")[0],
   );
   const [categoryId, setCategoryId] = useState(0);
+  const [subCategoryId, setSubCategoryId] = useState(0);
   const [categories, setCategories] = useState([]);
-  const [accountId, setAccountId] = useState();
+  const [accountId, setAccountId] = useState(0);
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingCategory, setLoadingCategory] = useState(false);
@@ -24,6 +25,10 @@ export default function CreateAutoPaymentPopup({ onClose }) {
     fetchAllCategories();
     fetchAllAccounts();
   }, []);
+
+  const filteredCategories = categories.filter((c) => c.type === type);
+  const selectedCategory = filteredCategories.find((c) => c.id === categoryId);
+  const availableSubCategories = selectedCategory?.subCategory || [];
 
   const handleCreateAutoPayment = async (e) => {
     e.preventDefault();
@@ -37,14 +42,15 @@ export default function CreateAutoPaymentPopup({ onClose }) {
 
     setError(null);
 
-    if (!accountId || !categoryId || !amount || !type || !frequency || !nextRunDate) {
-      setError("fill in the requirements");
+    if (!accountId || !categoryId || amount <= 0 || !type || !frequency || !nextRunDate) {
+      setError("Fill in the requirements");
       return;
     }
 
     const createAutoPayment = {
       AccountId: accountId,
       CategoryId: categoryId,
+      SubCategoryId: subCategoryId > 0 ? subCategoryId : null,
       Amount: amount,
       Type: type,
       Frequency: frequency,
@@ -54,7 +60,7 @@ export default function CreateAutoPaymentPopup({ onClose }) {
     setLoading(true);
 
     try {
-      var response = await fetch(API_ENDPOINTS.createRecurringRule, {
+      const response = await fetch(API_ENDPOINTS.createRecurringRule, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -64,58 +70,57 @@ export default function CreateAutoPaymentPopup({ onClose }) {
       });
 
       if (!response.ok) {
-        setError("Failed to create auto payment");
-        throw new Error("Failed to create auto payment");
+        const errorText = await response.text();
+        setError(errorText || "Failed to create auto payment");
+        throw new Error(errorText || "Failed to create auto payment");
       }
 
-      const data = await response.json();
-
+      await response.json();
       onClose();
     } catch (error) {
-      setError("Error creating auto payment", error);
+      setError(`Error creating auto payment: ${error.message}`);
     } finally {
       setLoading(false);
     }
   };
 
-  const fetchAllCategories = async (e) => {
+  const fetchAllCategories = async () => {
     const token = localStorage.getItem("token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!token) return;
 
     setLoadingCategory(true);
     setError(null);
 
     try {
-      const response = await fetch(API_ENDPOINTS.getAllCategories, {
-        headers: {
-          Authorization: "Bearer " + token,
-        },
-      });
+      const [incomeRes, expenseRes] = await Promise.all([
+        fetch(API_ENDPOINTS.getAllIncomeCategories, {
+          headers: { Authorization: "Bearer " + token },
+        }),
+        fetch(API_ENDPOINTS.getAllExpenseCategories, {
+          headers: { Authorization: "Bearer " + token },
+        }),
+      ]);
 
-      if (!response.ok) {
-        setError("Failed to fetch all categories");
+      if (!incomeRes.ok || !expenseRes.ok) {
         throw new Error("Failed to fetch all categories");
       }
 
-      const data = await response.json();
+      const [incomeData, expenseData] = await Promise.all([
+        incomeRes.json(),
+        expenseRes.json(),
+      ]);
 
-      setCategories(data);
+      setCategories([...incomeData, ...expenseData]);
     } catch (error) {
-      setError("Error fetching all categories");
+      setError(`Error fetching all categories: ${error.message}`);
     } finally {
       setLoadingCategory(false);
     }
   };
 
-  const fetchAllAccounts = async (e) => {
+  const fetchAllAccounts = async () => {
     const token = localStorage.getItem("token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!token) return;
 
     setLoadingAccount(true);
     setError(null);
@@ -128,15 +133,13 @@ export default function CreateAutoPaymentPopup({ onClose }) {
       });
 
       if (!response.ok) {
-        setError("Failed to fetch all accounts");
         throw new Error("Failed to fetch all accounts");
       }
 
       const data = await response.json();
-
       setAccounts(data);
     } catch (error) {
-      setError("Error fetching all Accounts");
+      setError("Error fetching all accounts");
     } finally {
       setLoadingAccount(false);
     }
@@ -146,83 +149,120 @@ export default function CreateAutoPaymentPopup({ onClose }) {
     <dialog className="autoPayment-dialog" ref={dialogRef}>
       {error && <div className="autoPayment-error">{error}</div>}
 
-      <button className="closeAutoPayment" onClick={() => onClose()}>
+      <button type="button" className="closeAutoPayment" onClick={() => onClose()}>
         ✕
       </button>
-
       <form onSubmit={handleCreateAutoPayment}>
         <label className="accountLabel">Account</label>
         <select
           value={accountId}
-          onChange={(c) => setAccountId(parseInt(c.target.value))}
+          onChange={(e) => setAccountId(parseInt(e.target.value) || 0)}
         >
-          <option value="">Select an account</option>
+          <option value={0}>
+            {loadingAccount ? "Loading accounts..." : "Select an account"}
+          </option>
           {accounts.map((account) => (
-            <option
-              value={account.id}
-              key={account.id}
-            >{`${account.name}`}</option>
+            <option value={account.id} key={account.id}>
+              {`${account.name}`}
+            </option>
           ))}
         </select>
 
-          <label className="freqeuncyLabel">Type</label>
-        <select
-          value={type}
-          onChange={(f) => setType(f.target.value)}
-        >
-          <option value={"Expense"}>Expense</option>
-          <option value={"Income"}>Income</option>
-        </select>
+        <div className="form-row">
+          <div>
+            <label className="freqeuncyLabel">Type</label>
+            <select
+              value={type}
+              onChange={(e) => {
+                setType(e.target.value);
+                setCategoryId(0);
+                setSubCategoryId(0);
+              }}
+            >
+              <option value="Expense">Expense</option>
+              <option value="Income">Income</option>
+            </select>
+          </div>
 
-        <label className="amountLabel">Amount</label>
-        <input
-          autoFocus
-          className="amountInput"
-          type="number"
-          value={amount}
-          onChange={(a) => setAmount(parseFloat(a.target.value))}
-        />
+          <div>
+            <label className="amountLabel">Amount</label>
+            <input
+              autoFocus
+              className="amountInput"
+              type="number"
+              value={amount}
+              onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
+            />
+          </div>
+        </div>
 
-        <label className="freqeuncyLabel">Frequency</label>
-        <select
-          value={frequency}
-          onChange={(f) => setFrequency(f.target.value)}
-        >
-          <option value={"Daily"}>Daily</option>
-          <option value={"Weekly"}>Weekly</option>
-          <option value={"BiWeekly"}>Bi-Weekly</option>
-          <option value={"Monthly"}>Monthly</option>
-          <option value={"Quarterly"}>Quarterly</option>
-          <option value={"Yearly"}>Yearly</option>
-        </select>
+        <div className="form-row">
+          <div>
+            <label className="freqeuncyLabel">Frequency</label>
+            <select
+              value={frequency}
+              onChange={(e) => setFrequency(e.target.value)}
+            >
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="BiWeekly">Bi-Weekly</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Quarterly">Quarterly</option>
+              <option value="Yearly">Yearly</option>
+            </select>
+          </div>
 
-        <label className="nextRunDateLabel">When should this start?</label>
-        <input
-          autoFocus
-          className="nextRunDateInput"
-          type="date"
-          value={nextRunDate}
-          onChange={(d) => setNextRunDate(d.target.value)}
-        />
+          <div>
+            <label className="nextRunDateLabel">Start Date</label>
+            <input
+              className="nextRunDateInput"
+              type="date"
+              value={nextRunDate}
+              onChange={(e) => setNextRunDate(e.target.value)}
+            />
+          </div>
+        </div>
 
         <label className="categoryLabel">Category</label>
         <select
           value={categoryId}
-          onChange={(c) => setCategoryId(parseInt(c.target.value))}
+          onChange={(e) => {
+            setCategoryId(parseInt(e.target.value) || 0);
+            setSubCategoryId(0);
+          }}
         >
-          <option value="">Select a category</option>
-          {categories.map((category) => (
-            <option
-              value={category.id}
-              key={category.id}
-            >{`${category.name} ${category.icon}`}</option>
+          <option value={0}>
+            {loadingCategory ? "Loading categories..." : "Select a category"}
+          </option>
+          {filteredCategories.map((category) => (
+            <option value={category.id} key={category.id}>
+              {`${category.name} ${category.icon}`}
+            </option>
           ))}
         </select>
+
+        {categoryId > 0 && availableSubCategories.length > 0 && (
+          <div>
+            <label className="categoryLabel">Sub-Category (Optional)</label>
+            <select
+              value={subCategoryId}
+              onChange={(e) => setSubCategoryId(parseInt(e.target.value) || 0)}
+            >
+              <option value={0}>None (Parent category only)</option>
+              {availableSubCategories.map((subCategory) => (
+                <option value={subCategory.id} key={subCategory.id}>
+                  {`${subCategory.name} ${subCategory.icon}`}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <button className="transaction-create-button" type="submit">
           {loading ? "Creating..." : "Create"}
         </button>
       </form>
+
     </dialog>
   );
 }

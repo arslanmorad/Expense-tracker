@@ -63,46 +63,35 @@ export default function ViewAccTransactions() {
     }
   };
 
-  const fetchAllCategories = async (e) => {
-            
-            const token = localStorage.getItem("token");
-            if (!token){
-              
-              setLoading(false);
-              return;
+  const fetchAllCategories = async () => {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+            const [incomeRes, expenseRes] = await Promise.all([
+                fetch(API_ENDPOINTS.getAllIncomeCategories, {
+                    headers: { Authorization: "Bearer " + token },
+                }),
+                fetch(API_ENDPOINTS.getAllExpenseCategories, {
+                    headers: { Authorization: "Bearer " + token },
+                }),
+            ]);
+
+            if (!incomeRes.ok || !expenseRes.ok) {
+                throw new Error("Failed to fetch categories");
             }
-      
-          setLoadingCategory(true);
-          setError(null);
-      
-          
-      
-          try{
+
+            const [incomeData, expenseData] = await Promise.all([
+                incomeRes.json(),
+                expenseRes.json(),
+            ]);
+
+            setAllCategories([...incomeData, ...expenseData]);
             
-            const response = await fetch(API_ENDPOINTS.getAllCategories,{
-              headers: {
-                Authorization: "Bearer " + token, 
-              },
-            });
-      
-            if (!response.ok){
-              
-              setError("Failed to fetch all categories");
-              throw new Error("Failed to fetch all categories");
-            }
-      
-            const data = await response.json();
-            
-            setAllCategories(data);
-      
-          } catch(error){
-            
-            setError("Error fetching all categories");
-      
-          } finally{
-           setLoadingCategory(false);
-          }
+        } catch (error) {
+            setError(`Error fetching all categories: ${error.message}`);
         }
+    };
 
   const handleCreateTransactionPopup = (account) => {
     setSelectedAccount(account);

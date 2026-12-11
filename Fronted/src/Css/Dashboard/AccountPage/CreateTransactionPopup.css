@@ -1,21 +1,22 @@
-
-dialog {
+.transaction-dialog {
     border: none;
     border-radius: 20px;
-    padding: 32px;
-    max-width: 480px;
-    width: 90%;
+    padding: 28px 34px;        
+    max-width: 580px;        
+    width: 94%;
+    max-height: 90vh;       
+    overflow-y: auto;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
     animation: slideUp 0.3s ease;
     background: white;
     margin: auto;
+    box-sizing: border-box;
 }
 
-dialog::backdrop {
+.transaction-dialog::backdrop {
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(4px);
 }
-
 
 .transaction-close-button {
     position: absolute;
@@ -23,13 +24,14 @@ dialog::backdrop {
     right: 20px;
     background: transparent;
     border: none;
-    font-size: 24px;
+    font-size: 22px;
     color: #9CA3AF;
     cursor: pointer;
     padding: 4px 8px;
     border-radius: 8px;
     transition: all 0.2s ease;
     line-height: 1;
+    z-index: 1;
 }
 
 .transaction-close-button:hover {
@@ -37,27 +39,33 @@ dialog::backdrop {
     color: #EF4444;
 }
 
-.transaction-dialog::before{
+.transaction-dialog::before {
     content: "Create Transaction";
     display: block;
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 700;
     color: #111827;
-    margin-bottom: 24px;
-    padding-bottom: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
     border-bottom: 2px solid #F3F4F6;
-    padding-right: 40px;
+    padding-right: 36px;
 }
 
-dialog form {
+.transaction-dialog form {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;                
 }
 
-dialog label {
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.transaction-dialog label {
     display: block;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     color: #6B7280;
     margin-bottom: 4px;
@@ -65,15 +73,15 @@ dialog label {
     letter-spacing: 0.5px;
 }
 
-dialog input[type="number"],
-dialog input[type="text"],
-dialog input[type="date"],
-dialog select {
+.transaction-dialog input[type="number"],
+.transaction-dialog input[type="text"],
+.transaction-dialog input[type="date"],
+.transaction-dialog select {
     width: 100%;
-    padding: 12px 16px;
+    padding: 11px 14px;       
     border: 2px solid #E5E7EB;
     border-radius: 10px;
-    font-size: 14px;
+    font-size: 15px;         
     color: #111827;
     background: #FAFAFA;
     transition: all 0.2s ease;
@@ -81,49 +89,38 @@ dialog select {
     box-sizing: border-box;
 }
 
-dialog input:focus,
-dialog select:focus {
+.transaction-dialog input:focus,
+.transaction-dialog select:focus {
     outline: none;
     border-color: #4F46E5;
     background: white;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
 }
 
 .amount-input {
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 600;
     color: #111827;
-}
-
-.amount-input:focus {
-    border-color: #4F46E5;
 }
 
 .description-input {
     font-size: 14px;
 }
 
-
-.type {
-    color: #111827;
-}
-
-.category {
-    color: #111827;
-}
-
 .transaction-create-button {
-    margin-top: 8px;
-    padding: 14px 28px;
+    margin-top: 6px;
+    padding: 12px 24px;
     background: #4F46E5;
     color: white;
     border: none;
     border-radius: 10px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
     width: 100%;
+    box-sizing: border-box;
 }
 
 .transaction-create-button:hover {
@@ -142,19 +139,13 @@ dialog select:focus {
     box-shadow: none;
 }
 
-
-
 .transaction-error {
-    position: absolute;
-    top: 70px;
-    left: 37px;
-    right: 35px;
-
     background: #fee2e2;
     color: #ef4444;
-    padding: 10px 14px;
+    padding: 8px 12px;
     border-radius: 8px;
     text-align: center;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     border: 1px solid #fecaca;
+    margin-bottom: 4px;
 }

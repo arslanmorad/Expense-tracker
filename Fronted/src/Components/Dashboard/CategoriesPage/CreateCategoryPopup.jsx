@@ -26,7 +26,7 @@ export default function CreateCategoryPopup({ onClose }) {
 
     setError(null);
 
-    if (!name) {
+    if (!name || !type) {
       setError("fill in the missing requirements");
       return;
     }

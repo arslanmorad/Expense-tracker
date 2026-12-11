@@ -437,7 +437,7 @@ export default function Categories() {
 
       {isCreateSubCategoryOpen && (
         <CreateSubCategoryPopup
-          category={selectedCategory}
+          categoryId={selectedCategory.id}
           onClose={() => {
             setIsCreateSubCategoryOpen(false);
             loadPageData();
